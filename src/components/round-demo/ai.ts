@@ -1,4 +1,6 @@
 import {
+  canCheck,
+  isCheckEligibleHand,
   isHigherBid,
   totalDiceInPlay,
 } from './helpers';
@@ -11,11 +13,40 @@ import type {
 } from './types';
 
 export interface AiDecision {
-  /** Either raise to a new bid or call the previous bidder a liar. */
-  action: 'raise' | 'liar';
+  /**
+   * One of the four player actions:
+   *   - 'raise' — make a higher bid (default).
+   *   - 'liar'  — challenge the standing bid (or a pending Check).
+   *   - 'exact' — claim the bid is exactly right.
+   *   - 'check' — declare a special hand and pass without bidding.
+   */
+  action: 'raise' | 'liar' | 'exact' | 'check';
   /** Present when `action === 'raise'`. */
   bid?: Bid;
 }
+
+/** Per-personality tuning knobs for the new actions. */
+const CHECK_PROBABILITY: Record<Personality, number> = {
+  cautious: 0.35,
+  balanced: 0.25,
+  aggressive: 0.15,
+};
+
+const EXACT_PROBABILITY: Record<Personality, number> = {
+  cautious: 0.25,
+  balanced: 0.18,
+  aggressive: 0.1,
+};
+
+/**
+ * Probability an AI calls Liar on a pending Check. Cautious pirates trust
+ * fewer claims; aggressive ones probe more often.
+ */
+const LIAR_ON_CHECK_PROBABILITY: Record<Personality, number> = {
+  cautious: 0.35,
+  balanced: 0.25,
+  aggressive: 0.45,
+};
 
 /* =========================================================================
  * Heuristic helpers
@@ -82,20 +113,58 @@ export function aiTurn(player: Player, state: GameState): AiDecision {
   const personality = player.personality ?? 'balanced';
   const currentBid = state.currentBid;
 
+  // Pending Check: only Raise or Liar (challenge the Check) are legal.
+  // The AI can't see the checker's dice, so the choice is a probabilistic
+  // gut-check of whether the claim seems plausible.
+  if (state.pendingCheck) {
+    if (Math.random() < LIAR_ON_CHECK_PROBABILITY[personality]) {
+      return { action: 'liar' };
+    }
+    if (currentBid) {
+      return {
+        action: 'raise',
+        bid: aiRaise(player, currentBid, state, personality),
+      };
+    }
+    // Defensive fallback: shouldn't happen since a Check requires a bid,
+    // but if it does, just open as if it were the start of bidding.
+    return { action: 'raise', bid: aiOpeningBid(player, state, personality) };
+  }
+
   // No bid yet: must open the round.
   if (!currentBid) {
     return { action: 'raise', bid: aiOpeningBid(player, state, personality) };
   }
 
+  // Check is a "free pass". The rules let any player with 5 dice declare
+  // Check (and even bluff one), but the AI plays it straight: it only
+  // takes the offer when its hand actually qualifies, since a bluffed
+  // Check that gets challenged just costs the AI a die.
+  if (canCheck(player, state) && isCheckEligibleHand(player.dice).ok) {
+    if (Math.random() < CHECK_PROBABILITY[personality]) {
+      return { action: 'check' };
+    }
+  }
+
   const totalDice = totalDiceInPlay(state);
   // Edge case: no legal raise exists (max quantity AND max face). The only
-  // legal action is to call Liar.
+  // legal action is to call Liar (Exact would also be legal, but a maxed-out
+  // bid is almost always wrong).
   if (currentBid.quantity >= totalDice && currentBid.face >= 6) {
     return { action: 'liar' };
   }
 
   const { expected } = estimateExpectedTotal(player, currentBid, state);
   const risk = currentBid.quantity - expected;
+
+  // Exact: when the AI's expected total is right on top of the bid, give
+  // them a personality-weighted chance to call it. Cautious pirates take
+  // the safer +1 die path more often than aggressives.
+  if (Math.abs(expected - currentBid.quantity) < 0.5) {
+    if (Math.random() < EXACT_PROBABILITY[personality]) {
+      return { action: 'exact' };
+    }
+  }
 
   // Personality-driven liar threshold.
   const threshold = {

@@ -7,9 +7,13 @@ import { SectionTitle } from '../ui/SectionTitle';
 import { CupVisual } from '../ui/CupVisual';
 import { BidPill } from '../ui/BidPill';
 import {
+  CheckIcon,
+  CloseIcon,
   CompassIcon,
   CrossedSwordsIcon,
+  CupIcon,
   DieIcon,
+  EyeIcon,
   ScrollIcon,
   ShipWheelIcon,
   SkullIcon,
@@ -21,6 +25,7 @@ import {
   selectTotalDiceInPlay,
 } from '../round-demo/reducer';
 import {
+  canCheck,
   canPlaceBid,
   clampToValidRaise,
   formatBid,
@@ -29,8 +34,11 @@ import {
 import {
   RAISE_FACES,
   type Bid,
+  type CheckLiarRevealResult,
+  type ExactRevealResult,
   type Face,
   type GameState,
+  type LiarRevealResult,
   type LogEntry,
   type Player,
   type PlayerId,
@@ -49,9 +57,17 @@ import {
  *   - 'historical' → this player has bid earlier this round but isn't the
  *                    current bidder
  *   - 'liar'       → this player called "Liar!" on the standing bid
+ *   - 'exact'      → this player called "Exact!" on the standing bid
+ *   - 'check'      → this player declared a Check (special hand, pass)
  *   - 'none'       → no bet to show (round just started, eliminated, etc.)
  */
-type BetStatus = 'none' | 'historical' | 'live' | 'liar';
+type BetStatus =
+  | 'none'
+  | 'historical'
+  | 'live'
+  | 'liar'
+  | 'exact'
+  | 'check';
 
 interface PlayerBetCardProps {
   status: BetStatus;
@@ -83,6 +99,52 @@ function PlayerBetCard({ status, bid, compact = false }: PlayerBetCardProps) {
             aria-hidden
             className="h-5 w-5 -scale-x-100 text-gold-300 sm:h-6 sm:w-6"
           />
+        </div>
+      </div>
+    );
+  }
+
+  if (status === 'exact') {
+    return (
+      <div
+        className="relative inline-block max-w-full overflow-hidden rounded-xl border-2 border-emerald-400 bg-linear-to-br from-emerald-700/95 via-emerald-700/80 to-ocean-deep/95 px-3 py-2.5 text-center shadow-[0_10px_28px_rgba(0,0,0,0.55),0_0_22px_-4px_rgba(56,189,131,0.65)] sm:py-3"
+        style={{ textShadow: '0 1px 2px rgba(0,0,0,0.85)' }}
+      >
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 rounded-xl ring-2 ring-emerald-300/40 animate-pulse"
+        />
+        <p className="relative font-heading text-[0.6rem] uppercase tracking-[0.22em] text-emerald-200/95 sm:text-[0.65rem]">
+          Calls
+        </p>
+        <div className="relative mt-1 flex items-center justify-center gap-2">
+          <EyeIcon className="h-5 w-5 text-emerald-200 sm:h-6 sm:w-6" />
+          <span className="font-display text-2xl leading-none text-parchment-50 sm:text-3xl md:text-4xl">
+            Exact!
+          </span>
+        </div>
+      </div>
+    );
+  }
+
+  if (status === 'check') {
+    return (
+      <div
+        className="relative inline-block max-w-full overflow-hidden rounded-xl border-2 border-lantern bg-linear-to-br from-lantern/40 via-ocean-deep/85 to-ocean-deep/95 px-3 py-2.5 text-center shadow-[0_10px_28px_rgba(0,0,0,0.55),0_0_22px_-4px_rgba(244,162,97,0.65)] sm:py-3"
+        style={{ textShadow: '0 1px 2px rgba(0,0,0,0.85)' }}
+      >
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 rounded-xl ring-2 ring-lantern/40 animate-pulse"
+        />
+        <p className="relative font-heading text-[0.6rem] uppercase tracking-[0.22em] text-lantern sm:text-[0.65rem]">
+          Calls
+        </p>
+        <div className="relative mt-1 flex items-center justify-center gap-2">
+          <CupIcon className="h-5 w-5 text-lantern sm:h-6 sm:w-6" />
+          <span className="font-display text-2xl leading-none text-parchment-50 sm:text-3xl md:text-4xl">
+            Check
+          </span>
         </div>
       </div>
     );
@@ -453,7 +515,6 @@ function PlayerSlot({
                 <CupVisual
                   lifted={cupLifted}
                   size={68}
-                  liftAmount={1.15}
                   glow={cupLifted && active}
                   className="relative z-10"
                 />
@@ -674,6 +735,8 @@ function GameLog({ log }: GameLogProps) {
     round: 'Round',
     bid: 'Bid',
     liar: 'Liar',
+    exact: 'Exact',
+    check: 'Check',
     reveal: 'Reveal',
     result: 'Result',
     eliminated: 'Out',
@@ -684,6 +747,8 @@ function GameLog({ log }: GameLogProps) {
     round: 'bg-gold-500/15 text-gold-300 ring-gold-500/30',
     bid: 'bg-ocean-700/60 text-parchment-100 ring-gold-500/25',
     liar: 'bg-burgundy-500/20 text-burgundy-200 ring-burgundy-500/40',
+    exact: 'bg-emerald-500/15 text-emerald-200 ring-emerald-500/30',
+    check: 'bg-lantern/20 text-lantern ring-lantern/40',
     reveal: 'bg-sky-500/15 text-sky-200 ring-sky-500/30',
     result: 'bg-emerald-500/15 text-emerald-200 ring-emerald-500/30',
     eliminated: 'bg-burgundy-500/30 text-burgundy-100 ring-burgundy-500/50',
@@ -881,19 +946,68 @@ function StatBlock({
 
 interface RevealCountPanelProps {
   result: RevealResult;
+  players: Record<PlayerId, Player>;
+  phase: RevealPhase;
+  showOutcome: boolean;
+}
+
+/** Top-level reveal dispatcher — picks the right panel for the kind. */
+function RevealCountPanel({
+  result,
+  players,
+  phase,
+  showOutcome,
+}: RevealCountPanelProps) {
+  if (result.kind === 'liar') {
+    return (
+      <LiarRevealPanel
+        result={result}
+        bidder={players[result.bidderId]}
+        challenger={players[result.challengerId]}
+        phase={phase}
+        showOutcome={showOutcome}
+      />
+    );
+  }
+  if (result.kind === 'exact') {
+    return (
+      <ExactRevealPanel
+        result={result}
+        bidder={players[result.bidderId]}
+        caller={players[result.callerId]}
+        phase={phase}
+        showOutcome={showOutcome}
+      />
+    );
+  }
+  return (
+    <CheckLiarRevealPanel
+      result={result}
+      checker={players[result.checkerId]}
+      challenger={players[result.challengerId]}
+      phase={phase}
+      showOutcome={showOutcome}
+    />
+  );
+}
+
+/* ----- Liar reveal (existing flow) ----- */
+
+interface LiarRevealPanelProps {
+  result: LiarRevealResult;
   bidder: Player;
   challenger: Player;
   phase: RevealPhase;
   showOutcome: boolean;
 }
 
-function RevealCountPanel({
+function LiarRevealPanel({
   result,
   bidder,
   challenger,
   phase,
   showOutcome,
-}: RevealCountPanelProps) {
+}: LiarRevealPanelProps) {
   const { matching, wild, total, needed, isValid, matchingFace, bid } = result;
   const loser = isValid ? challenger : bidder;
   const reasonText = isValid
@@ -1025,6 +1139,467 @@ function RevealCountPanel({
               </span>
               <span className="font-semibold">{loser.name} loses 1 die</span>
               <span className="text-parchment-200/80">— {reasonText}</span>
+              {showOutcome ? (
+                <span className="ml-auto inline-flex items-center gap-1 rounded-full border border-burgundy-500/40 bg-burgundy-500/15 px-2 py-0.5 text-[0.7rem] font-semibold text-burgundy-200">
+                  <SkullIcon className="h-3 w-3" />
+                  −1 die
+                </span>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ----- Exact / Bull reveal ----- */
+
+interface ExactRevealPanelProps {
+  result: ExactRevealResult;
+  bidder: Player;
+  caller: Player;
+  phase: RevealPhase;
+  showOutcome: boolean;
+}
+
+function ExactRevealPanel({
+  result,
+  bidder,
+  caller,
+  phase,
+  showOutcome,
+}: ExactRevealPanelProps) {
+  const {
+    matching,
+    wild,
+    total,
+    needed,
+    isExact,
+    matchingFace,
+    bid,
+    delta,
+  } = result;
+  const off = total - needed;
+
+  // Outcome wording is split three ways: gain, cap (no change), or loss.
+  const isWin = isExact;
+  const verdictTone = isWin
+    ? delta === 1
+      ? 'gain'
+      : 'cap'
+    : 'loss';
+
+  const verdictHeadline =
+    verdictTone === 'gain'
+      ? `${caller.name} gains 1 die`
+      : verdictTone === 'cap'
+        ? `${caller.name} called it exactly`
+        : `${caller.name} loses 1 die`;
+  const verdictBody =
+    verdictTone === 'gain' ? (
+      <>
+        Total comes in at <strong>{total}</strong>, exactly the{' '}
+        <strong>{formatBid(bid)}</strong> bid. Pirates below 5 dice get one
+        back.
+      </>
+    ) : verdictTone === 'cap' ? (
+      <>
+        Total comes in at <strong>{total}</strong>, exactly the{' '}
+        <strong>{formatBid(bid)}</strong> bid — but {caller.name} is already
+        capped at 5 dice.
+      </>
+    ) : (
+      <>
+        Total is <strong>{total}</strong>
+        {off > 0 ? (
+          <>
+            , <strong>{off}</strong> over the {formatBid(bid)} bid
+          </>
+        ) : (
+          <>
+            , <strong>{Math.abs(off)}</strong> short of the {formatBid(bid)}{' '}
+            bid
+          </>
+        )}{' '}
+        — Exact requires the count to land on the dot.
+      </>
+    );
+
+  const containerTone =
+    verdictTone === 'gain'
+      ? 'border-emerald-600/55 bg-emerald-700/15'
+      : verdictTone === 'cap'
+        ? 'border-gold-500/55 bg-gold-500/10'
+        : 'border-burgundy-500/55 bg-burgundy-700/15';
+  const badgeTone =
+    verdictTone === 'gain'
+      ? 'bg-emerald-500/20 text-emerald-300 ring-2 ring-emerald-400/40'
+      : verdictTone === 'cap'
+        ? 'bg-gold-500/20 text-gold-300 ring-2 ring-gold-400/45'
+        : 'bg-burgundy-500/20 text-burgundy-300 ring-2 ring-burgundy-400/40';
+  const titleTone =
+    verdictTone === 'gain'
+      ? 'text-emerald-200'
+      : verdictTone === 'cap'
+        ? 'text-gold-200'
+        : 'text-burgundy-200';
+
+  return (
+    <div className="rounded-2xl border border-emerald-500/40 bg-ocean-deep/70 p-4 sm:p-6">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-500/20 pb-3 sm:pb-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 font-heading text-[0.7rem] uppercase tracking-[0.22em] text-emerald-300">
+            <EyeIcon className="h-3.5 w-3.5" />
+            Exact / Bull called
+          </span>
+          <BidPill
+            quantity={bid.quantity}
+            face={bid.face}
+            size="md"
+            variant="highlight"
+          />
+        </div>
+        <span className="font-heading text-[0.7rem] uppercase tracking-[0.18em] text-parchment-200/70">
+          {bidder.name} bid · {caller.name} called Exact
+        </span>
+      </header>
+
+      <div className="mt-4">
+        <CountedDiceRow
+          matchingFace={matchingFace}
+          matchingCount={matching}
+          wildCount={wild}
+          total={total}
+          phase={phase}
+        />
+      </div>
+
+      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+        <StatBlock
+          label={`Matching ${matchingFace}s`}
+          value={matching}
+          variant="gold"
+          visible={phase >= 1}
+          delayMs={0}
+        />
+        <StatBlock
+          label="Wild 1s"
+          value={wild}
+          variant="wild"
+          visible={phase >= 2}
+          delayMs={100}
+        />
+        <StatBlock
+          label={`Total as ${matchingFace}s`}
+          value={total}
+          variant="total"
+          visible={phase >= 3}
+          delayMs={200}
+        />
+        <StatBlock
+          label="Needed (exact)"
+          value={needed}
+          variant="neutral"
+          visible={phase >= 3}
+          delayMs={300}
+        />
+      </div>
+
+      <p
+        className={[
+          'mt-4 text-center font-parchment text-base text-parchment-100 transition-opacity duration-500 sm:text-lg',
+          phase >= 3 ? 'opacity-100' : 'opacity-0',
+        ].join(' ')}
+        aria-live="polite"
+      >
+        <strong className="text-emerald-300">{total}</strong> total{' '}
+        {isExact ? '=' : '≠'}{' '}
+        <strong className="text-gold-300">{needed}</strong> needed —{' '}
+        {isExact ? 'on the nose.' : 'not exact.'}
+      </p>
+
+      <div
+        className={[
+          'mt-5 overflow-hidden rounded-xl border transition-all duration-500',
+          phase >= 4
+            ? 'opacity-100 translate-y-0 max-h-[40rem]'
+            : 'opacity-0 translate-y-1 max-h-0',
+          containerTone,
+        ].join(' ')}
+      >
+        <div className="flex items-start gap-3 p-4 sm:p-5">
+          <span
+            aria-hidden
+            className={[
+              'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-display text-2xl',
+              badgeTone,
+            ].join(' ')}
+          >
+            {isWin ? '✓' : '✗'}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p
+              className={[
+                'font-display text-2xl leading-tight sm:text-3xl',
+                titleTone,
+              ].join(' ')}
+            >
+              {verdictHeadline}
+            </p>
+            <p className="mt-1 text-sm text-parchment-100/90 sm:text-base">
+              {verdictBody}
+            </p>
+
+            <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-parchment-300/15 bg-ocean-deep/50 px-3 py-2 text-sm text-parchment-100">
+              <span className="font-heading text-[0.7rem] uppercase tracking-[0.22em] text-parchment-200/70">
+                Outcome
+              </span>
+              <span className="font-semibold">
+                {verdictTone === 'gain'
+                  ? `${caller.name} +1 die`
+                  : verdictTone === 'cap'
+                    ? `${caller.name} stays at 5 dice`
+                    : `${caller.name} −1 die`}
+              </span>
+              {showOutcome ? (
+                <span
+                  className={[
+                    'ml-auto inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[0.7rem] font-semibold',
+                    verdictTone === 'gain'
+                      ? 'border-emerald-500/45 bg-emerald-500/15 text-emerald-200'
+                      : verdictTone === 'cap'
+                        ? 'border-gold-500/40 bg-gold-500/15 text-gold-200'
+                        : 'border-burgundy-500/40 bg-burgundy-500/15 text-burgundy-200',
+                  ].join(' ')}
+                >
+                  {verdictTone === 'gain' ? (
+                    <DieIcon value={4} size={12} />
+                  ) : verdictTone === 'cap' ? (
+                    <DieIcon value={5} size={12} />
+                  ) : (
+                    <SkullIcon className="h-3 w-3" />
+                  )}
+                  {verdictTone === 'gain'
+                    ? '+1 die'
+                    : verdictTone === 'cap'
+                      ? 'no change'
+                      : '−1 die'}
+                </span>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ----- Check-Liar reveal (challenger questions the Check's eligibility) ----- */
+
+interface CheckLiarRevealPanelProps {
+  result: CheckLiarRevealResult;
+  checker: Player;
+  challenger: Player;
+  phase: RevealPhase;
+  showOutcome: boolean;
+}
+
+function CheckLiarRevealPanel({
+  result,
+  checker,
+  challenger,
+  phase,
+  showOutcome,
+}: CheckLiarRevealPanelProps) {
+  const { checkerDice, eligibleReason, isEligible } = result;
+
+  // Per-die highlight: in eligible 2+3 hands, mark the trio with the
+  // 'matching' tone and the pair with the 'wild' tone so the structure of
+  // the hand reads at a glance.
+  const dieHighlights: DieHighlight[] = (() => {
+    if (!isEligible) {
+      return checkerDice.map(() => 'none' as DieHighlight);
+    }
+    if (eligibleReason === 'all_different') {
+      return checkerDice.map(() => 'matching' as DieHighlight);
+    }
+    // 2+3: figure out which face is the trio and which is the pair.
+    const counts = new Map<Face, number>();
+    for (const d of checkerDice) counts.set(d, (counts.get(d) ?? 0) + 1);
+    const [trioFace] =
+      [...counts.entries()].find(([, n]) => n === 3) ?? [undefined];
+    return checkerDice.map((d) =>
+      d === trioFace
+        ? ('matching' as DieHighlight)
+        : ('wild' as DieHighlight),
+    );
+  })();
+
+  const loser = isEligible ? challenger : checker;
+  const verdictHeadline = isEligible
+    ? `${challenger.name} loses 1 die`
+    : `${checker.name} loses 1 die`;
+  const reasonChip = isEligible
+    ? eligibleReason === 'all_different'
+      ? 'All five faces different'
+      : 'Two of one face + three of another'
+    : 'Hand did not match either Check pattern';
+
+  const containerTone = isEligible
+    ? 'border-emerald-600/55 bg-emerald-700/15'
+    : 'border-burgundy-500/55 bg-burgundy-700/20';
+  const badgeTone = isEligible
+    ? 'bg-emerald-500/20 text-emerald-300 ring-2 ring-emerald-400/40'
+    : 'bg-burgundy-500/20 text-burgundy-300 ring-2 ring-burgundy-400/40';
+  const titleTone = isEligible ? 'text-emerald-200' : 'text-burgundy-200';
+
+  return (
+    <div className="rounded-2xl border border-lantern/45 bg-ocean-deep/70 p-4 sm:p-6">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-lantern/25 pb-3 sm:pb-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 font-heading text-[0.7rem] uppercase tracking-[0.22em] text-lantern">
+            <CupIcon className="h-3.5 w-3.5" />
+            Checking the Check
+          </span>
+        </div>
+        <span className="font-heading text-[0.7rem] uppercase tracking-[0.18em] text-parchment-200/70">
+          {checker.name} called Check · {challenger.name} called Liar
+        </span>
+      </header>
+
+      <p className="mt-3 text-sm text-parchment-200/90">
+        Checks need a special hand —{' '}
+        <strong>five different faces</strong> or{' '}
+        <strong>2 of one face plus 3 of another</strong>. {challenger.name}{' '}
+        thought {checker.name}&rsquo;s hand wouldn&rsquo;t qualify.
+      </p>
+
+      <div
+        className={[
+          'mt-4 flex flex-wrap items-center justify-center gap-2 rounded-xl border bg-ocean-deep/60 px-4 py-3 transition-opacity duration-500 sm:gap-3',
+          phase >= 1 ? 'opacity-100 border-lantern/40' : 'opacity-50 border-lantern/15',
+        ].join(' ')}
+      >
+        {checkerDice.map((face, i) => (
+          <HighlightedDie
+            key={`cl-${i}-${face}`}
+            value={face}
+            highlight={phase >= 1 ? dieHighlights[i] : 'none'}
+            size={36}
+          />
+        ))}
+      </div>
+
+      <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
+        <div
+          className={[
+            'flex items-center gap-3 rounded-xl border px-3 py-3 transition-all duration-500',
+            phase >= 2 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-1',
+            isEligible
+              ? 'border-emerald-500/40 bg-emerald-500/10'
+              : 'border-burgundy-500/40 bg-burgundy-700/15',
+          ].join(' ')}
+        >
+          <span
+            aria-hidden
+            className={[
+              'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full',
+              isEligible
+                ? 'bg-emerald-500/20 text-emerald-200 ring-1 ring-emerald-400/40'
+                : 'bg-burgundy-500/20 text-burgundy-200 ring-1 ring-burgundy-400/40',
+            ].join(' ')}
+          >
+            {isEligible ? (
+              <CheckIcon className="h-4 w-4" />
+            ) : (
+              <CloseIcon className="h-4 w-4" />
+            )}
+          </span>
+          <div className="min-w-0">
+            <p className="font-heading text-[0.65rem] uppercase tracking-[0.22em] text-parchment-200/75">
+              Eligibility
+            </p>
+            <p className="mt-0.5 font-display text-base text-parchment-50 sm:text-lg">
+              {isEligible ? 'Check stands' : 'Check fails'}
+            </p>
+            <p className="mt-0.5 text-xs text-parchment-200/85">{reasonChip}</p>
+          </div>
+        </div>
+
+        <div
+          className={[
+            'flex items-center gap-3 rounded-xl border border-parchment-300/25 bg-ocean-deep/50 px-3 py-3 transition-all duration-500',
+            phase >= 3 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-1',
+          ].join(' ')}
+          style={{ transitionDelay: '120ms' }}
+        >
+          <span
+            aria-hidden
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-parchment-200/10 text-parchment-100 ring-1 ring-parchment-300/30"
+          >
+            <CrossedSwordsIcon className="h-4 w-4" />
+          </span>
+          <div className="min-w-0">
+            <p className="font-heading text-[0.65rem] uppercase tracking-[0.22em] text-parchment-200/75">
+              Decision
+            </p>
+            <p className="mt-0.5 font-display text-base text-parchment-50 sm:text-lg">
+              {isEligible
+                ? `${challenger.name} guessed wrong`
+                : `${checker.name}'s hand didn't qualify`}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div
+        className={[
+          'mt-5 overflow-hidden rounded-xl border transition-all duration-500',
+          phase >= 4
+            ? 'opacity-100 translate-y-0 max-h-[40rem]'
+            : 'opacity-0 translate-y-1 max-h-0',
+          containerTone,
+        ].join(' ')}
+      >
+        <div className="flex items-start gap-3 p-4 sm:p-5">
+          <span
+            aria-hidden
+            className={[
+              'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-display text-2xl',
+              badgeTone,
+            ].join(' ')}
+          >
+            {isEligible ? '✓' : '✗'}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p
+              className={[
+                'font-display text-2xl leading-tight sm:text-3xl',
+                titleTone,
+              ].join(' ')}
+            >
+              {verdictHeadline}
+            </p>
+            <p className="mt-1 text-sm text-parchment-100/90 sm:text-base">
+              {isEligible ? (
+                <>
+                  {checker.name}&rsquo;s hand qualified, so {challenger.name}
+                  &rsquo;s Liar lands wrong.
+                </>
+              ) : (
+                <>
+                  {checker.name}&rsquo;s hand didn&rsquo;t fit either Check
+                  pattern, so the Liar call sticks.
+                </>
+              )}
+            </p>
+
+            <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-parchment-300/15 bg-ocean-deep/50 px-3 py-2 text-sm text-parchment-100">
+              <span className="font-heading text-[0.7rem] uppercase tracking-[0.22em] text-parchment-200/70">
+                Outcome
+              </span>
+              <span className="font-semibold">{loser.name} loses 1 die</span>
               {showOutcome ? (
                 <span className="ml-auto inline-flex items-center gap-1 rounded-full border border-burgundy-500/40 bg-burgundy-500/15 px-2 py-0.5 text-[0.7rem] font-semibold text-burgundy-200">
                   <SkullIcon className="h-3 w-3" />
@@ -1497,6 +2072,8 @@ interface ActionPanelProps {
   onContinueAfterRoll: () => void;
   onContinueAfterChallenge: () => void;
   onCallLiar: () => void;
+  onCallExact: () => void;
+  onCallCheck: () => void;
   onStartRaise: () => void;
   onUpdateDraft: (draft: Bid) => void;
   onConfirmRaise: () => void;
@@ -1512,6 +2089,8 @@ function ActionPanel(props: ActionPanelProps) {
     onContinueAfterRoll,
     onContinueAfterChallenge,
     onCallLiar,
+    onCallExact,
+    onCallCheck,
     onStartRaise,
     onUpdateDraft,
     onConfirmRaise,
@@ -1524,6 +2103,12 @@ function ActionPanel(props: ActionPanelProps) {
   const currentPlayer = currentPlayerId ? players[currentPlayerId] : null;
   const previousBidder = currentBid
     ? players[currentBid.playerId]
+    : null;
+  const exactCaller = state.exactCallerId
+    ? players[state.exactCallerId]
+    : null;
+  const checker = state.pendingCheck
+    ? players[state.pendingCheck.checkerId]
     : null;
 
   if (phase === 'user_raising' && draftBid) {
@@ -1622,26 +2207,58 @@ function ActionPanel(props: ActionPanelProps) {
       break;
     }
 
-    case 'challenge_announced':
-      eyebrow = 'Challenged!';
-      title = (
-        <>
-          <span className="text-burgundy-300">{currentPlayer?.name}</span> calls{' '}
-          <span className="font-display">“Liar!”</span> on{' '}
-          <span className="text-gold-300">
-            {previousBidder?.name ?? 'the bidder'}
-          </span>
-        </>
-      );
-      body = (
-        <>
-          {currentPlayer?.name} doesn’t believe that bid can be reached. Time
-          to lift every cup.
-        </>
-      );
+    case 'challenge_announced': {
+      // A Liar that lands while a Check is pending challenges the Check's
+      // *eligibility*, not the bid — different copy, different artwork.
+      const isCheckChallenge = !!state.pendingCheck;
+      eyebrow = isCheckChallenge ? 'Check challenged!' : 'Challenged!';
+      if (isCheckChallenge) {
+        title = (
+          <>
+            <span className="text-burgundy-300">{currentPlayer?.name}</span>{' '}
+            calls <span className="font-display">“Liar!”</span> on{' '}
+            <span className="text-lantern">
+              {checker?.name ?? 'the checker'}
+            </span>
+            ’s Check
+          </>
+        );
+        body = (
+          <>
+            {currentPlayer?.name} doesn’t buy {checker?.name}’s special-hand
+            claim. Lift {checker?.name}’s cup to settle it.
+          </>
+        );
+      } else {
+        title = (
+          <>
+            <span className="text-burgundy-300">{currentPlayer?.name}</span>{' '}
+            calls <span className="font-display">“Liar!”</span> on{' '}
+            <span className="text-gold-300">
+              {previousBidder?.name ?? 'the bidder'}
+            </span>
+          </>
+        );
+        body = (
+          <>
+            {currentPlayer?.name} doesn’t believe that bid can be reached.
+            Time to lift every cup.
+          </>
+        );
+      }
       buttons = (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-          {currentBid ? (
+          {isCheckChallenge ? (
+            <div className="flex flex-wrap items-center gap-2 rounded-xl border-2 border-lantern/55 bg-lantern/10 px-3 py-2">
+              <span className="inline-flex items-center gap-1.5 font-heading text-[0.65rem] uppercase tracking-[0.2em] text-lantern">
+                <CupIcon className="h-3.5 w-3.5" />
+                Eligibility on trial
+              </span>
+              <span className="font-heading text-sm text-parchment-100">
+                {checker?.name}’s Check
+              </span>
+            </div>
+          ) : currentBid ? (
             <div className="flex flex-wrap items-center gap-2 rounded-xl border-2 border-burgundy-400/60 bg-burgundy-700/20 px-3 py-2">
               <span className="font-heading text-[0.65rem] uppercase tracking-[0.2em] text-burgundy-200">
                 Bid challenged
@@ -1662,9 +2279,56 @@ function ActionPanel(props: ActionPanelProps) {
             onClick={onContinueAfterChallenge}
             className="btn-primary self-start sm:self-auto"
           >
-            Lift the cups
+            {isCheckChallenge ? 'Lift the checker’s cup' : 'Lift the cups'}
           </button>
         </div>
+      );
+      break;
+    }
+
+    case 'exact_announced':
+      eyebrow = 'Exact / Bull called!';
+      title = (
+        <>
+          <span className="text-emerald-300">{exactCaller?.name}</span> calls{' '}
+          <span className="font-display">“Exact!”</span> on{' '}
+          <span className="text-gold-300">
+            {currentBid ? formatBid(currentBid) : 'the bid'}
+          </span>
+        </>
+      );
+      body = (
+        <>
+          {exactCaller?.name} thinks the count lands{' '}
+          <em>precisely</em> on {currentBid ? formatBid(currentBid) : 'the bid'}
+          . Lifting cups to count it out.
+        </>
+      );
+      buttons = (
+        <AutoAdvanceIndicator message="Counting the dice…" />
+      );
+      break;
+
+    case 'check_announced':
+      eyebrow = 'Check called!';
+      title = (
+        <>
+          <span className="text-lantern">{checker?.name}</span> calls{' '}
+          <span className="font-display">Check</span>
+        </>
+      );
+      body = (
+        <>
+          {checker?.name} claims a special hand and passes without
+          raising. The bid stands{currentBid ? ' at ' : ''}
+          {currentBid ? (
+            <span className="text-gold-300">{formatBid(currentBid)}</span>
+          ) : null}
+          {' — next pirate continues from there.'}
+        </>
+      );
+      buttons = (
+        <AutoAdvanceIndicator message="Passing the turn…" />
       );
       break;
 
@@ -1686,27 +2350,59 @@ function ActionPanel(props: ActionPanelProps) {
       } else {
         const maxedOut =
           currentBid.quantity >= totalDiceInPlay && currentBid.face >= 6;
+        const you = players.you;
+        const checkAvailable = canCheck(you, state);
+        const checkBlockedReason: string | null = (() => {
+          // Surface the most relevant gating reason in the disabled tooltip
+          // so the user knows *why* Check isn't available right now. Note:
+          // we no longer block Check on hand eligibility — players are
+          // allowed to bluff and only get caught if someone calls Liar.
+          if (state.pendingCheck) return null;
+          if (state.checkUsedThisRound) {
+            return 'Check is once per round and has already been used.';
+          }
+          if (you.diceCount !== 5) {
+            return 'Check requires all 5 of your dice.';
+          }
+          return null;
+        })();
+
+        const isCheckChallenge = !!state.pendingCheck;
         eyebrow = 'Your move';
-        title = (
+        title = isCheckChallenge ? (
+          <>
+            <span className="text-lantern">{checker?.name}</span> just called
+            Check — what do you do?
+          </>
+        ) : (
           <>
             {previousBidder?.name} bids{' '}
             <span className="text-gold-300">{formatBid(currentBid)}</span> —
             what will you do?
           </>
         );
-        body = maxedOut ? (
+        body = isCheckChallenge ? (
+          <>
+            The bid still stands at{' '}
+            <span className="text-gold-300">{formatBid(currentBid)}</span>.
+            Trust the call and raise, or call “Liar!” to challenge whether{' '}
+            {checker?.name}’s hand actually qualified for a Check.
+          </>
+        ) : maxedOut ? (
           <>
             That bid claims every die in play is a 6 or wild — there’s no
-            higher bid available. Your only move is to call Liar.
+            higher bid available. Call Liar, or call Exact if you think the
+            count is precisely right.
           </>
         ) : (
           <>
             Trust your math (and the wild 1s) — call “Liar!” if you think the
-            bid can’t be reached, or raise to push the next pirate.
+            bid can’t be reached, raise to push the next pirate, or call
+            Exact if you reckon the count is right on the dot.
           </>
         );
         buttons = (
-          <div className="flex flex-col gap-2 sm:flex-row sm:gap-3">
+          <div className="flex flex-wrap gap-2 sm:gap-3">
             <button
               type="button"
               onClick={onCallLiar}
@@ -1715,6 +2411,39 @@ function ActionPanel(props: ActionPanelProps) {
               <CrossedSwordsIcon className="h-4 w-4" />
               Call Liar
             </button>
+
+            {/* Exact is hidden during a pending Check — you can only Raise
+                or Liar after a Check (Exact only applies to bids). */}
+            {!isCheckChallenge ? (
+              <button
+                type="button"
+                onClick={onCallExact}
+                className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-emerald-500 bg-emerald-700/80 px-5 py-2.5 font-heading text-sm uppercase tracking-[0.18em] text-parchment-50 shadow-lg transition hover:bg-emerald-600"
+              >
+                <EyeIcon className="h-4 w-4" />
+                Call Exact
+              </button>
+            ) : null}
+
+            {/* Check is also hidden when a pending Check exists — only one
+                Check per round, table-wide. */}
+            {!isCheckChallenge ? (
+              <button
+                type="button"
+                onClick={onCallCheck}
+                disabled={!checkAvailable}
+                title={
+                  checkAvailable
+                    ? 'Declare a Check (special-hand pass — bluff it if you dare).'
+                    : (checkBlockedReason ?? 'Check is not available right now.')
+                }
+                className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-lantern bg-lantern/20 px-5 py-2.5 font-heading text-sm uppercase tracking-[0.18em] text-parchment-50 shadow-lg transition hover:bg-lantern/35 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-lantern/20"
+              >
+                <CupIcon className="h-4 w-4" />
+                Check
+              </button>
+            ) : null}
+
             {!maxedOut ? (
               <button
                 type="button"
@@ -1814,6 +2543,13 @@ const AI_AUTO_ADVANCE_MS = 1400;
  */
 const USER_BID_AUTO_ADVANCE_MS = 1100;
 
+/**
+ * Length of the brief "X called Exact!" / "X called Check" beat. Long
+ * enough to land the announcement on screen, short enough that the demo
+ * keeps moving toward the reveal or the next pirate's turn.
+ */
+const ANNOUNCE_AUTO_ADVANCE_MS = 1300;
+
 export function InteractiveRoundDemo() {
   const [state, dispatch] = useReducer(gameReducer, undefined, makeInitialState);
 
@@ -1840,9 +2576,10 @@ export function InteractiveRoundDemo() {
       }, REVEAL_TIMINGS_MS[3]),
     ];
     return () => timers.forEach((t) => window.clearTimeout(t));
-    // The animation is keyed on which round we're in + the loser, so it
-    // re-runs cleanly each time we re-enter 'reveal'.
-  }, [state.phase, state.revealResult?.loserId, state.roundNumber]);
+    // The animation is keyed on the reveal payload (its reference flips
+    // whenever a new reveal starts), the round, and the phase — together
+    // these guarantee a clean re-run each time we re-enter 'reveal'.
+  }, [state.phase, state.revealResult, state.roundNumber]);
 
   /* ----- Auto-advance the AI bidding phase -----
    *
@@ -1876,16 +2613,34 @@ export function InteractiveRoundDemo() {
     return () => window.clearTimeout(timer);
   }, [state.phase, state.roundNumber]);
 
+  /* ----- Auto-advance through the Exact / Check announcement phases -----
+   *
+   * Both phases are short cinematic beats: the table sees who called the
+   * action, then the demo continues. Exact heads to a reveal animation;
+   * Check passes the turn to the next player.
+   */
+  useEffect(() => {
+    if (state.phase !== 'exact_announced') return;
+    const timer = window.setTimeout(() => {
+      dispatch({ type: 'continue_after_exact' });
+    }, ANNOUNCE_AUTO_ADVANCE_MS);
+    return () => window.clearTimeout(timer);
+  }, [state.phase, state.exactCallerId, state.roundNumber]);
+
+  useEffect(() => {
+    if (state.phase !== 'check_announced') return;
+    const timer = window.setTimeout(() => {
+      dispatch({ type: 'continue_after_check' });
+    }, ANNOUNCE_AUTO_ADVANCE_MS);
+    return () => window.clearTimeout(timer);
+  }, [state.phase, state.pendingCheck?.checkerId, state.roundNumber]);
+
   /* ----- Derived data ----- */
   const players = state.seatOrder.map((id) => state.players[id]);
   const totalDice = selectTotalDiceInPlay(state);
   const activePlayers = selectActivePlayers(state);
   const isReveal = state.phase === 'reveal' || state.phase === 'game_over';
   const revealResult = state.revealResult;
-  const bidderPlayer = revealResult ? state.players[revealResult.bidderId] : null;
-  const challengerPlayer = revealResult
-    ? state.players[revealResult.challengerId]
-    : null;
 
   // The round opener is whoever's currently up before any bids are placed
   // (i.e. round_start / rolled phases with an empty bid history). Once
@@ -1901,25 +2656,67 @@ export function InteractiveRoundDemo() {
     ? state.currentPlayerId
     : null;
 
-  const latestBid: Bid | null = isReveal
-    ? revealResult?.bid ?? null
-    : state.currentBid;
+  // Bid currently being highlighted by the dice on the table. Liar / Exact
+  // reveals carry the relevant bid in the result; Check-Liar reveals are
+  // about the checker's hand and don't reference any bid for highlighting.
+  let latestBid: Bid | null = state.currentBid;
+  if (isReveal && revealResult) {
+    if (revealResult.kind === 'liar' || revealResult.kind === 'exact') {
+      latestBid = revealResult.bid;
+    } else {
+      latestBid = null;
+    }
+  }
 
-  /* ----- In-card bet status ----- */
-  // Who is currently calling "Liar!" — set during challenge_announced and
-  // preserved through reveal/game_over via revealResult.challengerId.
-  const challengerForCard: PlayerId | null =
-    state.phase === 'challenge_announced'
-      ? state.challengerId
-      : state.phase === 'reveal' || state.phase === 'game_over'
-        ? revealResult?.challengerId ?? null
-        : null;
+  /* ----- In-card bet status ----- *
+   *
+   * The exact and check announcements (and their later reveals) need to
+   * persist across phase transitions:
+   *   - 'exact' card lives on the caller from `exact_announced` through the
+   *     reveal until the next round is set up.
+   *   - 'check' card lives on the checker from `check_announced` through
+   *     either an accepting raise or the resolved Check-Liar reveal.
+   */
+  const liarChallengerForCard: PlayerId | null = (() => {
+    if (state.phase === 'challenge_announced') return state.challengerId;
+    if (isReveal && revealResult) {
+      if (
+        revealResult.kind === 'liar' ||
+        revealResult.kind === 'check_liar'
+      ) {
+        return revealResult.challengerId;
+      }
+    }
+    return null;
+  })();
+
+  const exactCallerForCard: PlayerId | null = (() => {
+    if (state.phase === 'exact_announced') return state.exactCallerId;
+    if (isReveal && revealResult && revealResult.kind === 'exact') {
+      return revealResult.callerId;
+    }
+    return null;
+  })();
+
+  // While a Check is pending we show the badge on the checker. The badge
+  // stays on through the Check-Liar reveal so the eligibility verdict
+  // anchors visually to that pirate's panel.
+  const checkerForCard: PlayerId | null = (() => {
+    if (state.pendingCheck) return state.pendingCheck.checkerId;
+    if (isReveal && revealResult && revealResult.kind === 'check_liar') {
+      return revealResult.checkerId;
+    }
+    return null;
+  })();
 
   function getBetForPlayer(p: Player): { status: BetStatus; bid?: Bid } {
     if (p.isOut) return { status: 'none' };
 
-    // Liar callout takes precedence over showing the player's previous bid.
-    if (challengerForCard === p.id) return { status: 'liar' };
+    // Order matters: announcement-style cards (liar/exact/check) take
+    // precedence over showing the player's prior bid on the table.
+    if (liarChallengerForCard === p.id) return { status: 'liar' };
+    if (exactCallerForCard === p.id) return { status: 'exact' };
+    if (checkerForCard === p.id) return { status: 'check' };
 
     // The live bid on the table — currentBid persists through reveal until
     // the next round starts, so this also covers the bidder during the reveal.
@@ -1941,14 +2738,31 @@ export function InteractiveRoundDemo() {
   function isCupLifted(p: Player): boolean {
     if (p.isOut) return false;
     if (state.phase === 'round_start') return false;
-    if (isReveal) return true;
+    if (isReveal && revealResult) {
+      // Check-Liar reveal puts the checker's hand on stage; everyone else's
+      // cups stay closed because the bid isn't on trial.
+      if (revealResult.kind === 'check_liar') {
+        return p.id === revealResult.checkerId;
+      }
+      return true;
+    }
     return p.isUser;
   }
 
   /* ----- Active player highlight (for ring + scale) ----- */
   let activePlayerId: PlayerId | null = state.currentPlayerId;
-  if (isReveal) {
-    activePlayerId = state.challengerId;
+  if (isReveal && revealResult) {
+    if (revealResult.kind === 'liar') {
+      activePlayerId = revealResult.challengerId;
+    } else if (revealResult.kind === 'exact') {
+      activePlayerId = revealResult.callerId;
+    } else {
+      activePlayerId = revealResult.challengerId;
+    }
+  } else if (state.phase === 'exact_announced') {
+    activePlayerId = state.exactCallerId;
+  } else if (state.phase === 'check_announced' && state.pendingCheck) {
+    activePlayerId = state.pendingCheck.checkerId;
   } else if (
     state.phase === 'user_decision' ||
     state.phase === 'user_raising' ||
@@ -1958,15 +2772,17 @@ export function InteractiveRoundDemo() {
   }
 
   /* ----- Action handlers (just dispatch) ----- */
-  // Note: 'continue_bid' and 'continue_after_user_bid' are dispatched
-  // automatically by the auto-advance effects above, so they don't need
-  // user-facing handlers anymore.
+  // Note: 'continue_bid', 'continue_after_user_bid', 'continue_after_exact',
+  // and 'continue_after_check' are all dispatched automatically by
+  // auto-advance effects above, so they don't need user-facing handlers.
   const handleRoll = () => dispatch({ type: 'roll' });
   const handleContinueAfterRoll = () =>
     dispatch({ type: 'continue_after_roll' });
   const handleContinueAfterChallenge = () =>
     dispatch({ type: 'continue_after_challenge' });
   const handleCallLiar = () => dispatch({ type: 'user_call_liar' });
+  const handleCallExact = () => dispatch({ type: 'user_call_exact' });
+  const handleCallCheck = () => dispatch({ type: 'user_call_check' });
   const handleStartRaise = () => dispatch({ type: 'user_start_raise' });
   const handleUpdateDraft = (draft: Bid) =>
     dispatch({ type: 'user_update_draft', draft });
@@ -2077,13 +2893,10 @@ export function InteractiveRoundDemo() {
              thing the user sees after a click. */}
           <div className="mt-6 space-y-4 sm:mt-8">
             {(state.phase === 'reveal' || state.phase === 'game_over') &&
-            revealResult &&
-            bidderPlayer &&
-            challengerPlayer ? (
+            revealResult ? (
               <RevealCountPanel
                 result={revealResult}
-                bidder={bidderPlayer}
-                challenger={challengerPlayer}
+                players={state.players}
                 phase={state.revealPhase}
                 showOutcome={state.revealPhase >= 4}
               />
@@ -2103,6 +2916,8 @@ export function InteractiveRoundDemo() {
                 onContinueAfterRoll={handleContinueAfterRoll}
                 onContinueAfterChallenge={handleContinueAfterChallenge}
                 onCallLiar={handleCallLiar}
+                onCallExact={handleCallExact}
+                onCallCheck={handleCallCheck}
                 onStartRaise={handleStartRaise}
                 onUpdateDraft={handleUpdateDraft}
                 onConfirmRaise={handleConfirmRaise}

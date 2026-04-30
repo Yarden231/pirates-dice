@@ -35,7 +35,8 @@ export function CupVisual({
 }: CupVisualProps) {
   const width = Math.round(size * 0.95);
 
-  const liftPx = Math.round(size * 0.55 * liftAmount);
+  // Lift enough that the rim clears dice stacked below (two rows + gap at demo sizes).
+  const liftPx = Math.round(size * 0.88 * liftAmount);
   const wrapperStyle: CSSProperties = {
     width,
     height: size,

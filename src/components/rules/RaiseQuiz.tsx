@@ -77,7 +77,16 @@ function emptyState(question: QuizQuestion): QuestionState {
   return { candidates };
 }
 
-export function RaiseQuiz() {
+interface RaiseQuizProps {
+  /**
+   * When true, render only the inner card (no outer section padding,
+   * no SectionTitle). Used by the rules page where the parent
+   * RuleSection already provides the heading.
+   */
+  embedded?: boolean;
+}
+
+export function RaiseQuiz({ embedded = false }: RaiseQuizProps = {}) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [stateById, setStateById] = useState<Record<string, QuestionState>>(
     () => {
@@ -128,25 +137,15 @@ export function RaiseQuiz() {
     }));
   };
 
-  return (
-    <section
-      id="raise-quiz"
-      className="relative py-20 sm:py-24"
-      aria-labelledby="raise-quiz-title"
-    >
-      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-        <SectionTitle
-          eyebrow="Quick Quiz"
-          title="Which raises are legal?"
-          icon={<CrossedSwordsIcon className="h-3.5 w-3.5" />}
-          description="Tap each bid to see if it's a legal raise. The rule is in the verdict — read it twice and you'll have it for life."
-        />
-        <h2 id="raise-quiz-title" className="sr-only">
-          Which raises are legal
-        </h2>
-
-        {/* Question selector */}
-        <div className="mt-12 flex justify-center gap-2">
+  const inner = (
+    <>
+      {/* Question selector */}
+      <div
+        className={[
+          'flex justify-center gap-2',
+          embedded ? 'mt-2' : 'mt-12',
+        ].join(' ')}
+      >
           {QUESTIONS.map((q, i) => (
             <button
               key={q.id}
@@ -309,6 +308,30 @@ export function RaiseQuiz() {
             </p>
           )}
         </div>
+    </>
+  );
+
+  if (embedded) {
+    return <div>{inner}</div>;
+  }
+
+  return (
+    <section
+      id="raise-quiz"
+      className="relative py-20 sm:py-24"
+      aria-labelledby="raise-quiz-title"
+    >
+      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <SectionTitle
+          eyebrow="Quick Quiz"
+          title="Which raises are legal?"
+          icon={<CrossedSwordsIcon className="h-3.5 w-3.5" />}
+          description="Tap each bid to see if it's a legal raise. The rule is in the verdict — read it twice and you'll have it for life."
+        />
+        <h2 id="raise-quiz-title" className="sr-only">
+          Which raises are legal
+        </h2>
+        {inner}
       </div>
     </section>
   );

@@ -1,6 +1,6 @@
 import { aiTurn } from './ai';
 import {
-  applyRoundLoss,
+  applyDiceDelta,
   canPlaceBid,
   checkWinner,
   formatBid,
@@ -9,6 +9,8 @@ import {
   placeBid,
   pushLog,
   resolveChallenge,
+  resolveCheckChallenge,
+  resolveExact,
   rollAllActive,
   totalDiceInPlay,
 } from './helpers';
@@ -88,6 +90,9 @@ export function makeInitialState(): GameState {
     currentBid: null,
     lastBidByPlayer: {},
     challengerId: null,
+    exactCallerId: null,
+    pendingCheck: null,
+    checkUsedThisRound: false,
     revealResult: null,
     log: [],
     draftBid: null,
@@ -114,7 +119,11 @@ export type Action =
   | { type: 'continue_bid' } // user clicks Continue while in 'bidding'
   | { type: 'continue_after_user_bid' } // continue from 'user_bid_placed'
   | { type: 'continue_after_challenge' } // from 'challenge_announced' → reveal
+  | { type: 'continue_after_exact' } // from 'exact_announced' → reveal
+  | { type: 'continue_after_check' } // from 'check_announced' → next turn
   | { type: 'user_call_liar' }
+  | { type: 'user_call_exact' }
+  | { type: 'user_call_check' }
   | { type: 'user_start_raise' }
   | { type: 'user_update_draft'; draft: Bid }
   | { type: 'user_confirm_raise' }
@@ -130,8 +139,14 @@ export type Action =
 
 /**
  * Apply an AI's decision to the state. Returns a new state where either:
- *   - the bid is placed and phase = 'bidding', currentPlayerId set to the AI; or
- *   - the AI calls Liar: phase = 'challenge_announced', challengerId set.
+ *   - the bid is placed and phase = 'bidding', currentPlayerId set to the AI;
+ *   - the AI calls Liar: phase = 'challenge_announced', challengerId set;
+ *   - the AI calls Exact: phase = 'exact_announced', exactCallerId set; or
+ *   - the AI calls Check: phase = 'check_announced', pendingCheck set.
+ *
+ * A Liar called while `pendingCheck` is non-null still uses
+ * `'challenge_announced'`; the reveal step routes it through the Check
+ * eligibility resolver based on the pending check's presence.
  */
 function applyAiDecision(
   state: GameState,
@@ -141,10 +156,18 @@ function applyAiDecision(
   const next: GameState = { ...state, currentPlayerId: aiId };
   const decision = aiTurn(ai, next);
 
-  if (decision.action === 'liar' && state.currentBid) {
+  if (decision.action === 'liar' && (state.currentBid || state.pendingCheck)) {
     const challengerName = ai.name;
+    if (state.pendingCheck) {
+      const checkerName = state.players[state.pendingCheck.checkerId].name;
+      return pushLog(
+        { ...next, phase: 'challenge_announced', challengerId: aiId },
+        'liar',
+        `${challengerName} calls Liar on ${checkerName}'s Check.`,
+      );
+    }
     const previousBidderName =
-      state.players[state.currentBid.playerId].name;
+      state.players[state.currentBid!.playerId].name;
     return pushLog(
       { ...next, phase: 'challenge_announced', challengerId: aiId },
       'liar',
@@ -152,17 +175,42 @@ function applyAiDecision(
     );
   }
 
-  if (decision.bid) {
+  if (decision.action === 'exact' && state.currentBid) {
+    return pushLog(
+      { ...next, phase: 'exact_announced', exactCallerId: aiId },
+      'exact',
+      `${ai.name} calls Exact on ${formatBid(state.currentBid)}.`,
+    );
+  }
+
+  if (decision.action === 'check') {
+    // A Check freezes the AI's hand for the eligibility reveal and marks
+    // the round so nobody else can Check this round.
+    return pushLog(
+      {
+        ...next,
+        phase: 'check_announced',
+        pendingCheck: { checkerId: aiId, frozenDice: ai.dice.slice() },
+        checkUsedThisRound: true,
+      },
+      'check',
+      `${ai.name} calls Check.`,
+    );
+  }
+
+  if (decision.action === 'raise' && decision.bid) {
+    // Any pending check is implicitly accepted the moment somebody raises.
     const bidded = placeBid(next, aiId, decision.bid);
     return pushLog(
-      { ...bidded, phase: 'bidding' },
+      { ...bidded, phase: 'bidding', pendingCheck: null },
       'bid',
       `${ai.name} bids ${formatBid(decision.bid)}.`,
     );
   }
 
-  // Defensive fallback: if AI somehow returned no bid and no liar (e.g. no
-  // current bid), force an opening bid.
+  // Defensive fallback: if AI somehow returned no actionable decision
+  // (e.g. no current bid for liar/exact), keep them on turn so the loop
+  // can recover via auto-advance.
   return next;
 }
 
@@ -202,6 +250,9 @@ function startNextRound(
     currentBid: null,
     lastBidByPlayer: {},
     challengerId: null,
+    exactCallerId: null,
+    pendingCheck: null,
+    checkUsedThisRound: false,
     revealResult: null,
     revealPhase: 0,
     lossApplied: false,
@@ -257,6 +308,31 @@ export function gameReducer(state: GameState, action: Action): GameState {
     case 'continue_after_challenge': {
       if (state.phase !== 'challenge_announced') return state;
       if (!state.challengerId) return state;
+
+      // A Liar that lands while a Check is pending challenges the Check's
+      // *eligibility*, not the bid. Route through the Check resolver and
+      // log the eligibility verdict.
+      if (state.pendingCheck) {
+        const result = resolveCheckChallenge(state, state.challengerId);
+        const checker = state.players[result.checkerId];
+        const verdictText = result.isEligible
+          ? result.eligibleReason === 'all_different'
+            ? `${checker.name}'s hand was all-different — Check stands.`
+            : `${checker.name}'s hand was 2+3 — Check stands.`
+          : `${checker.name}'s hand was not eligible — Check fails.`;
+        return pushLog(
+          {
+            ...state,
+            phase: 'reveal',
+            revealResult: result,
+            revealPhase: 0,
+            lossApplied: false,
+          },
+          'reveal',
+          verdictText,
+        );
+      }
+
       const result = resolveChallenge(state, state.challengerId);
       return pushLog(
         {
@@ -271,10 +347,65 @@ export function gameReducer(state: GameState, action: Action): GameState {
       );
     }
 
+    case 'continue_after_exact': {
+      if (state.phase !== 'exact_announced') return state;
+      if (!state.exactCallerId) return state;
+      if (!state.currentBid) return state;
+      const result = resolveExact(state, state.exactCallerId);
+      return pushLog(
+        {
+          ...state,
+          phase: 'reveal',
+          revealResult: result,
+          revealPhase: 0,
+          lossApplied: false,
+        },
+        'reveal',
+        `Reveal: ${result.matching} actual ${result.matchingFace}s + ${result.wild} wild 1s = ${result.total}.`,
+      );
+    }
+
+    case 'continue_after_check': {
+      // After the brief "X called Check" announcement, hand the turn off to
+      // the next active player. The pending check stays live so a Liar from
+      // them resolves as a Check-eligibility challenge.
+      if (state.phase !== 'check_announced') return state;
+      if (!state.currentPlayerId) return state;
+      return advanceTurn(state, state.currentPlayerId);
+    }
+
     /* ---------- User decisions ---------- */
 
     case 'user_call_liar': {
       if (state.phase !== 'user_decision') return state;
+
+      // Liar against a pending Check → eligibility challenge.
+      if (state.pendingCheck) {
+        const result = resolveCheckChallenge(state, 'you');
+        const checker = state.players[result.checkerId];
+        const verdictText = result.isEligible
+          ? result.eligibleReason === 'all_different'
+            ? `${checker.name}'s hand was all-different — Check stands.`
+            : `${checker.name}'s hand was 2+3 — Check stands.`
+          : `${checker.name}'s hand was not eligible — Check fails.`;
+        return pushLog(
+          pushLog(
+            {
+              ...state,
+              phase: 'reveal',
+              challengerId: 'you',
+              revealResult: result,
+              revealPhase: 0,
+              lossApplied: false,
+            },
+            'liar',
+            `You call Liar on ${checker.name}'s Check.`,
+          ),
+          'reveal',
+          verdictText,
+        );
+      }
+
       if (!state.currentBid) return state; // safety
       const result = resolveChallenge(state, 'you');
       const previousBidderName =
@@ -294,6 +425,39 @@ export function gameReducer(state: GameState, action: Action): GameState {
         ),
         'reveal',
         `Reveal: ${result.matching} actual ${result.matchingFace}s + ${result.wild} wild 1s = ${result.total}.`,
+      );
+    }
+
+    case 'user_call_exact': {
+      if (state.phase !== 'user_decision') return state;
+      if (!state.currentBid) return state;
+      return pushLog(
+        { ...state, phase: 'exact_announced', exactCallerId: 'you' },
+        'exact',
+        `You call Exact on ${formatBid(state.currentBid)}.`,
+      );
+    }
+
+    case 'user_call_check': {
+      if (state.phase !== 'user_decision') return state;
+      const you = state.players.you;
+      // Re-validate that a Check declaration is currently legal. We do
+      // NOT require the hand to be eligible — the player is allowed to
+      // bluff a Check; eligibility is only put on trial if another
+      // pirate calls Liar on it.
+      if (state.checkUsedThisRound) return state;
+      if (state.pendingCheck) return state;
+      if (you.diceCount !== 5) return state;
+      if (!state.currentBid) return state;
+      return pushLog(
+        {
+          ...state,
+          phase: 'check_announced',
+          pendingCheck: { checkerId: 'you', frozenDice: you.dice.slice() },
+          checkUsedThisRound: true,
+        },
+        'check',
+        `You call Check.`,
       );
     }
 
@@ -329,8 +493,14 @@ export function gameReducer(state: GameState, action: Action): GameState {
       const validation = canPlaceBid(state.currentBid, draft, totalDice);
       if (!validation.valid) return state;
       const placed = placeBid(state, 'you', draft);
+      // Raising implicitly accepts any pending Check.
       return pushLog(
-        { ...placed, phase: 'user_bid_placed', draftBid: null },
+        {
+          ...placed,
+          phase: 'user_bid_placed',
+          draftBid: null,
+          pendingCheck: null,
+        },
         'bid',
         `You bid ${formatBid(draft)}.`,
       );
@@ -348,19 +518,58 @@ export function gameReducer(state: GameState, action: Action): GameState {
       return { ...state, revealPhase: action.phase };
 
     case 'apply_loss': {
-      // Announce the verdict but defer the actual die removal until the
-      // user advances to the next round (so the loser's dice stay visible
-      // on the reveal screen).
+      // Announce the verdict but defer the actual die change until the user
+      // advances to the next round (so the affected dice stay visible on
+      // the reveal screen).
       if (state.phase !== 'reveal') return state;
       if (state.lossApplied) return state;
       const result = state.revealResult;
       if (!result) return state;
+
+      if (result.kind === 'liar') {
+        const loser = state.players[result.loserId];
+        const verdict = result.isValid ? 'valid' : 'false';
+        return pushLog(
+          { ...state, lossApplied: true },
+          'result',
+          `Bid was ${verdict}. ${loser.name} loses 1 die.`,
+        );
+      }
+
+      if (result.kind === 'exact') {
+        const caller = state.players[result.callerId];
+        if (result.delta === 1) {
+          return pushLog(
+            { ...state, lossApplied: true },
+            'result',
+            `${caller.name} called it exactly — gains 1 die back.`,
+          );
+        }
+        if (result.delta === 0) {
+          return pushLog(
+            { ...state, lossApplied: true },
+            'result',
+            `${caller.name} called it exactly — already at 5 dice (no change).`,
+          );
+        }
+        return pushLog(
+          { ...state, lossApplied: true },
+          'result',
+          `${caller.name}'s Exact call missed — loses 1 die.`,
+        );
+      }
+
+      // result.kind === 'check_liar'
+      const checker = state.players[result.checkerId];
+      const challenger = state.players[result.challengerId];
       const loser = state.players[result.loserId];
-      const verdict = result.isValid ? 'valid' : 'false';
+      const reason = result.isEligible
+        ? `${checker.name}'s Check was eligible — ${challenger.name} loses 1 die.`
+        : `${checker.name}'s Check was illegal — ${loser.name} loses 1 die.`;
       return pushLog(
         { ...state, lossApplied: true },
         'result',
-        `Bid was ${verdict}. ${loser.name} loses 1 die.`,
+        reason,
       );
     }
 
@@ -373,16 +582,48 @@ export function gameReducer(state: GameState, action: Action): GameState {
       const result = state.revealResult;
       if (!result) return state;
 
-      // Apply the deferred dice loss now, then either end the game or
-      // start the next round.
-      let next = applyRoundLoss(state, result.loserId);
-      const updatedLoser = next.players[result.loserId];
-      if (updatedLoser.isOut) {
-        next = pushLog(
-          next,
-          'eliminated',
-          `${updatedLoser.name} has no dice left and is out of the game.`,
-        );
+      // Apply the deferred dice change now. Each reveal kind has its own
+      // resolution semantics:
+      //   liar      → loser drops 1 die, loser starts next round
+      //   exact win → caller gains 1 die (or stays at 5), bidder starts next
+      //   exact miss→ caller drops 1 die, caller starts next round
+      //   check_liar→ loser drops 1 die, loser starts next round
+      let next = state;
+      let starterId: PlayerId | null = null;
+      let losingPlayerId: PlayerId | null = null;
+
+      if (result.kind === 'liar') {
+        next = applyDiceDelta(next, result.loserId, -1);
+        losingPlayerId = result.loserId;
+        starterId = result.loserId;
+      } else if (result.kind === 'check_liar') {
+        next = applyDiceDelta(next, result.loserId, -1);
+        losingPlayerId = result.loserId;
+        starterId = result.loserId;
+      } else {
+        // exact
+        if (result.delta !== 0) {
+          next = applyDiceDelta(next, result.callerId, result.delta);
+        }
+        if (result.delta === -1) {
+          losingPlayerId = result.callerId;
+          starterId = result.callerId;
+        } else {
+          // Successful Exact / Bull — bidder leads off the next round so
+          // the player whose claim was challenged opens the new bidding.
+          starterId = result.bidderId;
+        }
+      }
+
+      if (losingPlayerId) {
+        const updatedLoser = next.players[losingPlayerId];
+        if (updatedLoser.isOut) {
+          next = pushLog(
+            next,
+            'eliminated',
+            `${updatedLoser.name} has no dice left and is out of the game.`,
+          );
+        }
       }
 
       const winnerId = checkWinner(next);
@@ -395,13 +636,14 @@ export function gameReducer(state: GameState, action: Action): GameState {
         );
       }
 
-      // Loser starts the next round; if the loser was eliminated, hand off
-      // to the next active player after them in seat order.
-      const starter = updatedLoser.isOut
-        ? getNextActivePlayerId(result.loserId, next)
-        : result.loserId;
-      if (!starter) return next;
-      return startNextRound(next, starter);
+      // If the planned starter was eliminated, slide to the next active
+      // player clockwise so the round isn't stranded.
+      let resolvedStarter: PlayerId | null = starterId;
+      if (resolvedStarter && next.players[resolvedStarter].isOut) {
+        resolvedStarter = getNextActivePlayerId(resolvedStarter, next);
+      }
+      if (!resolvedStarter) return next;
+      return startNextRound(next, resolvedStarter);
     }
 
     case 'play_again': {

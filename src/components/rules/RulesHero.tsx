@@ -7,9 +7,9 @@ import {
 } from '../icons/PirateIcons';
 
 const PILLS = [
-  { label: '6 simple steps' },
-  { label: '1 wildcard rule' },
-  { label: '~60 seconds to learn' },
+  { label: 'Last pirate with dice wins' },
+  { label: '1s are jokers' },
+  { label: '4 calls: Raise · Liar · Exact · Check' },
 ];
 
 export function RulesHero() {
@@ -57,9 +57,11 @@ export function RulesHero() {
             className="mt-5 max-w-xl text-base leading-relaxed text-parchment-200/85 animate-rise sm:text-lg"
             style={{ animationDelay: '0.2s' }}
           >
-            A bluffing dice game with one twist — <strong>1s are wild</strong>.
-            Step through the rules, try a quick quiz, and you&rsquo;ll be
-            ready for your first table.
+            A bluffing dice game where every bid covers the whole table,{' '}
+            <strong>1s are jokers</strong>, and a single die in your cup
+            can flip the round into a blind duel. The full rule book
+            below is split into bite-sized sections — read straight
+            through or jump to the part you need.
           </p>
 
           <ul
@@ -84,10 +86,10 @@ export function RulesHero() {
             style={{ animationDelay: '0.4s' }}
           >
             <a
-              href="#step-tour"
+              href="#goal"
               className="btn-primary text-sm sm:text-base"
             >
-              Start the walkthrough
+              Start the rule book
               <span aria-hidden>↓</span>
             </a>
             <Link
