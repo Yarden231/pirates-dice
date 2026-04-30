@@ -1,0 +1,8 @@
+---
+description: 
+alwaysApply: true
+---
+
+Never use dark text on a dark background or low-contrast text/background combinations.
+
+Before choosing text colors, always check that the text is clearly readable against its container/background.
