@@ -19,7 +19,7 @@ export function FinalCTA() {
   return (
     <section
       id="play"
-      className="relative overflow-hidden py-24 sm:py-32"
+      className="relative overflow-hidden py-14 sm:py-32"
       aria-labelledby="final-cta-title"
     >
       {/* Backdrop layered gradient + subtle waves */}
@@ -34,22 +34,37 @@ export function FinalCTA() {
       </div>
 
       <div className="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
-        {/* Floating dice trio */}
+        {/* Floating dice trio — smaller on mobile to keep the section compact. */}
         <div
           aria-hidden
-          className="mx-auto mb-8 flex w-fit items-end gap-3"
+          className="mx-auto mb-5 flex w-fit items-end gap-2 sm:mb-8 sm:gap-3"
         >
           <div className="animate-float">
-            <DieIcon value={6} size={52} />
+            <span className="hidden sm:inline-flex">
+              <DieIcon value={6} size={52} />
+            </span>
+            <span className="inline-flex sm:hidden">
+              <DieIcon value={6} size={36} />
+            </span>
           </div>
           <div
             className="animate-float-slow"
             style={{ animationDelay: '-1.2s' }}
           >
-            <DieIcon value={1} size={64} />
+            <span className="hidden sm:inline-flex">
+              <DieIcon value={1} size={64} />
+            </span>
+            <span className="inline-flex sm:hidden">
+              <DieIcon value={1} size={44} />
+            </span>
           </div>
           <div className="animate-float" style={{ animationDelay: '-2.4s' }}>
-            <DieIcon value={4} size={52} />
+            <span className="hidden sm:inline-flex">
+              <DieIcon value={4} size={52} />
+            </span>
+            <span className="inline-flex sm:hidden">
+              <DieIcon value={4} size={36} />
+            </span>
           </div>
         </div>
 
@@ -60,7 +75,7 @@ export function FinalCTA() {
 
         <h2
           id="final-cta-title"
-          className="mt-5 font-display text-4xl leading-tight text-parchment-50 sm:text-5xl md:text-6xl"
+          className="mt-3 font-display text-3xl leading-tight text-parchment-50 sm:mt-5 sm:text-5xl md:text-6xl"
           style={{ textShadow: '0 2px 24px rgba(0,0,0,0.55)' }}
         >
           Ready to{' '}
@@ -70,12 +85,12 @@ export function FinalCTA() {
           your crew?
         </h2>
 
-        <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-parchment-200/90">
+        <p className="mx-auto mt-3 max-w-2xl text-base leading-relaxed text-parchment-200/90 sm:mt-5 sm:text-lg">
           Start a table with friends or face the AI agent and see if your
           bluff can survive the storm.
         </p>
 
-        <div className="mt-10 flex flex-wrap justify-center gap-3 sm:gap-4">
+        <div className="mt-6 flex flex-wrap justify-center gap-2 sm:mt-10 sm:gap-4">
           <button type="button" onClick={handleFriends} className="btn-primary">
             <ShipWheelIcon className="h-5 w-5" />
             Play with Friends
@@ -86,7 +101,7 @@ export function FinalCTA() {
           </button>
         </div>
 
-        <p className="mt-6 inline-flex items-center gap-2 text-xs text-parchment-200/60">
+        <p className="mt-4 inline-flex items-center gap-2 text-xs text-parchment-200/60 sm:mt-6">
           <CoinIcon className="h-3.5 w-3.5 text-gold-500" />
           No download. No backend. Just bluffs and bravery.
         </p>

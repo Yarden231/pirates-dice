@@ -65,11 +65,11 @@ export function RuleSection({
     >
       <article
         className={[
-          'rounded-3xl border p-5 backdrop-blur-sm shadow-[0_24px_60px_-30px_rgba(0,0,0,0.7)] sm:p-8',
+          'rounded-3xl border p-4 backdrop-blur-sm shadow-[0_24px_60px_-30px_rgba(0,0,0,0.7)] sm:p-8',
           cardClass,
         ].join(' ')}
       >
-        <header className="flex flex-wrap items-start justify-between gap-3">
+        <header className="flex flex-wrap items-start justify-between gap-2 sm:gap-3">
           <div>
             <p className="eyebrow">
               <span aria-hidden className="text-gold-400">
@@ -79,7 +79,7 @@ export function RuleSection({
             </p>
             <h2
               id={`${id}-title`}
-              className="mt-3 font-display text-3xl leading-tight text-parchment-50 sm:text-4xl"
+              className="mt-2 font-display text-2xl leading-tight text-parchment-50 sm:mt-3 sm:text-4xl"
               style={{ textShadow: '0 2px 18px rgba(0,0,0,0.45)' }}
             >
               {title}
@@ -87,7 +87,7 @@ export function RuleSection({
           </div>
           <span
             aria-hidden
-            className="inline-flex h-9 min-w-9 items-center justify-center rounded-full border border-gold-500/40 bg-ocean-deep/60 px-2.5 font-heading text-xs uppercase tracking-[0.18em] text-gold-300"
+            className="inline-flex h-7 min-w-7 items-center justify-center rounded-full border border-gold-500/40 bg-ocean-deep/60 px-2 font-heading text-[0.65rem] uppercase tracking-[0.16em] text-gold-300 sm:h-9 sm:min-w-9 sm:px-2.5 sm:text-xs sm:tracking-[0.18em]"
           >
             {stepLabel}
           </span>
@@ -95,17 +95,17 @@ export function RuleSection({
 
         <div
           className={[
-            'mt-6 grid gap-6',
+            'mt-4 grid gap-4 sm:mt-6 sm:gap-6',
             layout === 'side' ? 'md:grid-cols-2 md:items-start' : '',
           ].join(' ')}
         >
-          <div className="text-base leading-relaxed text-parchment-200/95 sm:text-lg">
+          <div className="text-sm leading-relaxed text-parchment-200/95 sm:text-lg">
             {body}
           </div>
           {visual && layout !== 'none' ? (
             <div
               className={[
-                'rounded-2xl border border-gold-500/15 bg-ocean-deep/45 p-4 sm:p-5',
+                'rounded-2xl border border-gold-500/15 bg-ocean-deep/45 p-3 sm:p-5',
                 layout === 'stacked' ? 'md:col-span-2' : '',
               ].join(' ')}
             >
@@ -114,7 +114,7 @@ export function RuleSection({
           ) : null}
         </div>
 
-        {footer ? <div className="mt-6">{footer}</div> : null}
+        {footer ? <div className="mt-4 sm:mt-6">{footer}</div> : null}
       </article>
     </section>
   );

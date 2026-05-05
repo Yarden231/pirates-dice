@@ -163,10 +163,10 @@ export function RaiseQuiz({ embedded = false }: RaiseQuizProps = {}) {
           ))}
         </div>
 
-        <div className="mt-8 rounded-3xl border border-gold-500/25 bg-ocean-700/60 p-6 backdrop-blur-sm sm:p-10">
+        <div className="mt-5 rounded-3xl border border-gold-500/25 bg-ocean-700/60 p-4 backdrop-blur-sm sm:mt-8 sm:p-10">
           {/* Previous bid */}
-          <div className="flex flex-col items-center gap-3">
-            <p className="font-heading text-[0.7rem] uppercase tracking-[0.22em] text-parchment-200/70">
+          <div className="flex flex-col items-center gap-2 sm:gap-3">
+            <p className="font-heading text-[0.65rem] uppercase tracking-[0.18em] text-parchment-200/70 sm:text-[0.7rem] sm:tracking-[0.22em]">
               The pirate before you bid
             </p>
             <BidPill
@@ -175,14 +175,14 @@ export function RaiseQuiz({ embedded = false }: RaiseQuizProps = {}) {
               size="lg"
               variant="highlight"
             />
-            <p className="text-sm text-parchment-200/85">
+            <p className="text-xs text-parchment-200/85 sm:text-sm">
               Now it&rsquo;s your turn. Which of these would the table
               accept?
             </p>
           </div>
 
           {/* Candidates */}
-          <ul className="mt-8 grid gap-3 sm:grid-cols-2">
+          <ul className="mt-5 grid gap-2 sm:mt-8 sm:gap-3 sm:grid-cols-2">
             {summary.picks.map((c) => {
               const key = `${c.quantity}-${c.face}`;
               return (
@@ -193,7 +193,7 @@ export function RaiseQuiz({ embedded = false }: RaiseQuizProps = {}) {
                     disabled={c.picked}
                     aria-pressed={c.picked}
                     className={[
-                      'group flex w-full items-center justify-between rounded-2xl border px-4 py-3 text-left transition-all',
+                      'group flex w-full items-center justify-between rounded-2xl border px-3 py-2.5 text-left transition-all sm:px-4 sm:py-3',
                       c.picked
                         ? c.valid
                           ? 'border-emerald-500/55 bg-emerald-500/10 shadow-[0_0_18px_-6px_rgba(52,211,153,0.45)]'
@@ -278,7 +278,7 @@ export function RaiseQuiz({ embedded = false }: RaiseQuizProps = {}) {
 
           {/* Reveal banner */}
           {summary.allPicked ? (
-            <div className="mt-8 rounded-2xl border border-gold-500/30 bg-gold-500/10 p-4 text-parchment-100 sm:p-5">
+            <div className="mt-5 rounded-2xl border border-gold-500/30 bg-gold-500/10 p-3 text-parchment-100 sm:mt-8 sm:p-5">
               <p className="font-heading text-sm uppercase tracking-[0.2em] text-gold-300">
                 Round complete
               </p>

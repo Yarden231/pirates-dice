@@ -59,7 +59,7 @@ export function StrategyTipsSection() {
   return (
     <section
       id="strategy"
-      className="relative py-20 sm:py-24"
+      className="relative py-12 sm:py-24"
       aria-labelledby="strategy-title"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -73,7 +73,7 @@ export function StrategyTipsSection() {
           Strategy tips
         </h2>
 
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid gap-4 sm:mt-12 sm:gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {TIPS.map((tip) => (
             <InfoCard key={tip.title} icon={tip.icon} title={tip.title}>
               {tip.body}

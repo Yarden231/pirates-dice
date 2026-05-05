@@ -29,7 +29,7 @@ export function SectionTitle({
   return (
     <header
       className={[
-        'flex flex-col gap-4',
+        'flex flex-col gap-3 sm:gap-4',
         isCenter ? 'items-center text-center' : 'items-start text-left',
       ].join(' ')}
     >
@@ -45,7 +45,7 @@ export function SectionTitle({
       ) : null}
 
       <h2
-        className="font-display text-4xl leading-tight text-parchment-50 sm:text-5xl md:text-6xl"
+        className="font-display text-3xl leading-tight text-parchment-50 sm:text-5xl md:text-6xl"
         style={{ textShadow: '0 2px 24px rgba(0,0,0,0.45)' }}
       >
         {title}
@@ -54,7 +54,7 @@ export function SectionTitle({
       {description ? (
         <p
           className={[
-            'max-w-2xl text-base text-parchment-200/90 sm:text-lg',
+            'max-w-2xl text-sm text-parchment-200/90 sm:text-lg',
             isCenter ? 'mx-auto' : '',
           ].join(' ')}
         >

@@ -50,7 +50,7 @@ function ModeCard({
   return (
     <article
       className={[
-        'card-hover relative flex flex-col overflow-hidden rounded-3xl border bg-ocean-700/60 p-7 backdrop-blur-sm sm:p-9',
+        'card-hover relative flex flex-col overflow-hidden rounded-3xl border bg-ocean-700/60 p-5 backdrop-blur-sm sm:p-9',
         a.border,
       ].join(' ')}
     >
@@ -65,7 +65,7 @@ function ModeCard({
       />
 
       {/* Visual */}
-      <div className="relative mb-6 flex h-32 items-center justify-center">
+      <div className="relative mb-4 flex h-24 items-center justify-center sm:mb-6 sm:h-32">
         {visual}
       </div>
 
@@ -79,22 +79,22 @@ function ModeCard({
         {eyebrow}
       </span>
 
-      <h3 className="mt-3 font-display text-3xl text-parchment-50 sm:text-4xl">
+      <h3 className="mt-2 font-display text-2xl text-parchment-50 sm:mt-3 sm:text-4xl">
         {title}
       </h3>
 
-      <p className="mt-3 text-base text-parchment-200/90">{body}</p>
+      <p className="mt-2 text-sm text-parchment-200/90 sm:mt-3 sm:text-base">{body}</p>
 
-      <ul className="mt-5 space-y-2">
+      <ul className="mt-3 space-y-1.5 sm:mt-5 sm:space-y-2">
         {bullets.map((b) => (
-          <li key={b} className="flex items-start gap-2.5 text-parchment-200/85">
-            <span className={['mt-2 h-1.5 w-1.5 shrink-0 rounded-full', a.dot].join(' ')} />
-            <span className="text-[0.95rem]">{b}</span>
+          <li key={b} className="flex items-start gap-2 text-parchment-200/85 sm:gap-2.5">
+            <span className={['mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full sm:mt-2', a.dot].join(' ')} />
+            <span className="text-sm sm:text-[0.95rem]">{b}</span>
           </li>
         ))}
       </ul>
 
-      <div className="mt-7">
+      <div className="mt-5 sm:mt-7">
         <button
           type="button"
           onClick={cta.onClick}
@@ -178,7 +178,7 @@ export function PlayModesSection() {
   return (
     <section
       id="play-modes"
-      className="relative py-20 sm:py-24"
+      className="relative py-12 sm:py-24"
       aria-labelledby="play-modes-title"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -192,7 +192,7 @@ export function PlayModesSection() {
           Choose how you want to play
         </h2>
 
-        <div className="mt-12 grid gap-6 lg:grid-cols-2">
+        <div className="mt-8 grid gap-4 sm:mt-12 sm:gap-6 lg:grid-cols-2">
           <ModeCard
             accent="gold"
             eyebrow="With Friends"
@@ -222,7 +222,7 @@ export function PlayModesSection() {
           />
         </div>
 
-        <p className="mx-auto mt-10 max-w-3xl text-center text-parchment-200/85">
+        <p className="mx-auto mt-6 max-w-3xl text-center text-sm text-parchment-200/85 sm:mt-10 sm:text-base">
           Whether you want a social game night or a solo strategy challenge,
           Pirate&rsquo;s Dice lets you play your way.
         </p>

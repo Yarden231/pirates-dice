@@ -31,7 +31,7 @@ const FEATURE_BADGES = [
 function DiceCupIllustration() {
   return (
     <div
-      className="relative mx-auto aspect-square w-full max-w-[460px]"
+      className="relative mx-auto aspect-square w-full max-w-[280px] sm:max-w-[460px]"
       aria-hidden
     >
       {/* Soft lantern halo behind the cup */}
@@ -105,7 +105,7 @@ export function HeroSection() {
   return (
     <section
       id="top"
-      className="relative isolate overflow-hidden pt-28 pb-24 sm:pt-36 sm:pb-32"
+      className="relative isolate overflow-hidden pt-20 pb-12 sm:pt-36 sm:pb-32"
     >
       {/* Animated ocean backdrop */}
       <div aria-hidden className="absolute inset-0 -z-10">
@@ -141,7 +141,7 @@ export function HeroSection() {
         </svg>
       </div>
 
-      <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
+      <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 sm:gap-12 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
         {/* Copy */}
         <div className="lg:col-span-7">
           <p className="eyebrow animate-rise">
@@ -150,7 +150,7 @@ export function HeroSection() {
           </p>
 
           <h1
-            className="mt-6 font-display text-5xl leading-[1.02] tracking-tight text-parchment-50 animate-rise sm:text-6xl md:text-7xl lg:text-[5.5rem]"
+            className="mt-4 font-display text-4xl leading-[1.02] tracking-tight text-parchment-50 animate-rise sm:mt-6 sm:text-6xl md:text-7xl lg:text-[5.5rem]"
             style={{
               animationDelay: '0.05s',
               textShadow:
@@ -167,14 +167,14 @@ export function HeroSection() {
           </h1>
 
           <p
-            className="mt-5 max-w-xl font-heading text-lg text-parchment-100 animate-rise sm:text-xl"
+            className="mt-3 max-w-xl font-heading text-base text-parchment-100 animate-rise sm:mt-5 sm:text-xl"
             style={{ animationDelay: '0.15s' }}
           >
             Bluff, bid, and outwit your crew.
           </p>
 
           <p
-            className="mt-4 max-w-xl text-base leading-relaxed text-parchment-200/85 animate-rise sm:text-lg"
+            className="mt-3 max-w-xl text-sm leading-relaxed text-parchment-200/85 animate-rise sm:mt-4 sm:text-lg"
             style={{ animationDelay: '0.25s' }}
           >
             Play Liar&rsquo;s Dice online against friends or challenge a clever
@@ -183,7 +183,7 @@ export function HeroSection() {
           </p>
 
           <div
-            className="mt-8 flex flex-wrap items-center gap-3 animate-rise sm:gap-4"
+            className="mt-5 flex flex-wrap items-center gap-2 animate-rise sm:mt-8 sm:gap-4"
             style={{ animationDelay: '0.35s' }}
           >
             <button

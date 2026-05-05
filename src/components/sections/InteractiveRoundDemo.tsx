@@ -80,24 +80,24 @@ function PlayerBetCard({ status, bid, compact = false }: PlayerBetCardProps) {
   if (status === 'liar') {
     return (
       <div
-        className="relative inline-block max-w-full overflow-hidden rounded-xl border-2 border-burgundy-400 bg-linear-to-br from-burgundy-700/95 via-burgundy-700/85 to-burgundy-900/95 px-3 py-2.5 text-center shadow-[0_10px_28px_rgba(0,0,0,0.55),0_0_22px_-4px_rgba(181,54,54,0.7)] sm:py-3"
+        className="relative inline-block max-w-full overflow-hidden rounded-xl border-2 border-burgundy-400 bg-linear-to-br from-burgundy-700/95 via-burgundy-700/85 to-burgundy-900/95 px-2 py-1.5 text-center shadow-[0_10px_28px_rgba(0,0,0,0.55),0_0_22px_-4px_rgba(181,54,54,0.7)] sm:px-3 sm:py-3"
         style={{ textShadow: '0 1px 2px rgba(0,0,0,0.85)' }}
       >
         <span
           aria-hidden
           className="pointer-events-none absolute inset-0 rounded-xl ring-2 ring-burgundy-300/40 animate-pulse"
         />
-        <p className="relative font-heading text-[0.6rem] uppercase tracking-[0.22em] text-burgundy-200/90 sm:text-[0.65rem]">
+        <p className="relative font-heading text-[0.5rem] uppercase tracking-[0.18em] text-burgundy-200/90 sm:text-[0.65rem] sm:tracking-[0.22em]">
           Calls
         </p>
-        <div className="relative mt-1 flex items-center justify-center gap-2">
-          <CrossedSwordsIcon className="h-5 w-5 text-gold-300 sm:h-6 sm:w-6" />
-          <span className="font-display text-2xl leading-none text-parchment-50 sm:text-3xl md:text-4xl">
+        <div className="relative mt-0.5 flex items-center justify-center gap-1 sm:mt-1 sm:gap-2">
+          <CrossedSwordsIcon className="h-3.5 w-3.5 text-gold-300 sm:h-6 sm:w-6" />
+          <span className="font-display text-lg leading-none text-parchment-50 sm:text-3xl md:text-4xl">
             Liar!
           </span>
           <CrossedSwordsIcon
             aria-hidden
-            className="h-5 w-5 -scale-x-100 text-gold-300 sm:h-6 sm:w-6"
+            className="h-3.5 w-3.5 -scale-x-100 text-gold-300 sm:h-6 sm:w-6"
           />
         </div>
       </div>
@@ -107,19 +107,19 @@ function PlayerBetCard({ status, bid, compact = false }: PlayerBetCardProps) {
   if (status === 'exact') {
     return (
       <div
-        className="relative inline-block max-w-full overflow-hidden rounded-xl border-2 border-emerald-400 bg-linear-to-br from-emerald-700/95 via-emerald-700/80 to-ocean-deep/95 px-3 py-2.5 text-center shadow-[0_10px_28px_rgba(0,0,0,0.55),0_0_22px_-4px_rgba(56,189,131,0.65)] sm:py-3"
+        className="relative inline-block max-w-full overflow-hidden rounded-xl border-2 border-emerald-400 bg-linear-to-br from-emerald-700/95 via-emerald-700/80 to-ocean-deep/95 px-2 py-1.5 text-center shadow-[0_10px_28px_rgba(0,0,0,0.55),0_0_22px_-4px_rgba(56,189,131,0.65)] sm:px-3 sm:py-3"
         style={{ textShadow: '0 1px 2px rgba(0,0,0,0.85)' }}
       >
         <span
           aria-hidden
           className="pointer-events-none absolute inset-0 rounded-xl ring-2 ring-emerald-300/40 animate-pulse"
         />
-        <p className="relative font-heading text-[0.6rem] uppercase tracking-[0.22em] text-emerald-200/95 sm:text-[0.65rem]">
+        <p className="relative font-heading text-[0.5rem] uppercase tracking-[0.18em] text-emerald-200/95 sm:text-[0.65rem] sm:tracking-[0.22em]">
           Calls
         </p>
-        <div className="relative mt-1 flex items-center justify-center gap-2">
-          <EyeIcon className="h-5 w-5 text-emerald-200 sm:h-6 sm:w-6" />
-          <span className="font-display text-2xl leading-none text-parchment-50 sm:text-3xl md:text-4xl">
+        <div className="relative mt-0.5 flex items-center justify-center gap-1 sm:mt-1 sm:gap-2">
+          <EyeIcon className="h-3.5 w-3.5 text-emerald-200 sm:h-6 sm:w-6" />
+          <span className="font-display text-lg leading-none text-parchment-50 sm:text-3xl md:text-4xl">
             Exact!
           </span>
         </div>
@@ -130,19 +130,19 @@ function PlayerBetCard({ status, bid, compact = false }: PlayerBetCardProps) {
   if (status === 'check') {
     return (
       <div
-        className="relative inline-block max-w-full overflow-hidden rounded-xl border-2 border-lantern bg-linear-to-br from-lantern/40 via-ocean-deep/85 to-ocean-deep/95 px-3 py-2.5 text-center shadow-[0_10px_28px_rgba(0,0,0,0.55),0_0_22px_-4px_rgba(244,162,97,0.65)] sm:py-3"
+        className="relative inline-block max-w-full overflow-hidden rounded-xl border-2 border-lantern bg-linear-to-br from-lantern/40 via-ocean-deep/85 to-ocean-deep/95 px-2 py-1.5 text-center shadow-[0_10px_28px_rgba(0,0,0,0.55),0_0_22px_-4px_rgba(244,162,97,0.65)] sm:px-3 sm:py-3"
         style={{ textShadow: '0 1px 2px rgba(0,0,0,0.85)' }}
       >
         <span
           aria-hidden
           className="pointer-events-none absolute inset-0 rounded-xl ring-2 ring-lantern/40 animate-pulse"
         />
-        <p className="relative font-heading text-[0.6rem] uppercase tracking-[0.22em] text-lantern sm:text-[0.65rem]">
+        <p className="relative font-heading text-[0.5rem] uppercase tracking-[0.18em] text-lantern sm:text-[0.65rem] sm:tracking-[0.22em]">
           Calls
         </p>
-        <div className="relative mt-1 flex items-center justify-center gap-2">
-          <CupIcon className="h-5 w-5 text-lantern sm:h-6 sm:w-6" />
-          <span className="font-display text-2xl leading-none text-parchment-50 sm:text-3xl md:text-4xl">
+        <div className="relative mt-0.5 flex items-center justify-center gap-1 sm:mt-1 sm:gap-2">
+          <CupIcon className="h-3.5 w-3.5 text-lantern sm:h-6 sm:w-6" />
+          <span className="font-display text-lg leading-none text-parchment-50 sm:text-3xl md:text-4xl">
             Check
           </span>
         </div>
@@ -152,11 +152,11 @@ function PlayerBetCard({ status, bid, compact = false }: PlayerBetCardProps) {
 
   if (status === 'none' || !bid) {
     return (
-      <div className="inline-block max-w-full rounded-xl border border-dashed border-parchment-300/25 bg-ocean-deep/30 px-3 py-3 text-center sm:py-3.5">
-        <p className="font-heading text-[0.6rem] uppercase tracking-[0.22em] text-parchment-200/45 sm:text-[0.65rem]">
+      <div className="inline-block max-w-full rounded-xl border border-dashed border-parchment-300/25 bg-ocean-deep/30 px-2 py-1.5 text-center sm:px-3 sm:py-3.5">
+        <p className="font-heading text-[0.5rem] uppercase tracking-[0.18em] text-parchment-200/45 sm:text-[0.65rem] sm:tracking-[0.22em]">
           Awaiting bid
         </p>
-        <p className="mt-1 font-display text-base text-parchment-200/45 sm:text-lg">
+        <p className="mt-0.5 font-display text-sm text-parchment-200/45 sm:mt-1 sm:text-lg">
           —
         </p>
       </div>
@@ -165,11 +165,12 @@ function PlayerBetCard({ status, bid, compact = false }: PlayerBetCardProps) {
 
   const isLive = status === 'live';
   const dieSize = compact ? 28 : 36;
+  const compactDieSize = compact ? 20 : 28;
 
   return (
     <div
       className={[
-        'relative inline-block max-w-full overflow-hidden rounded-xl px-2.5 py-2 sm:py-2.5',
+        'relative inline-block max-w-full overflow-hidden rounded-xl px-2 py-1.5 sm:px-2.5 sm:py-2.5',
         isLive
           ? 'border-2 border-gold-400 bg-linear-to-br from-gold-500/25 via-ocean-deep/85 to-ocean-deep/95 shadow-[0_10px_28px_rgba(0,0,0,0.55),0_0_22px_-4px_rgba(212,175,55,0.7)]'
           : 'border border-gold-500/30 bg-ocean-deep/55 shadow-md',
@@ -185,7 +186,7 @@ function PlayerBetCard({ status, bid, compact = false }: PlayerBetCardProps) {
 
       <p
         className={[
-          'relative flex items-center justify-center gap-1 font-heading text-[0.58rem] uppercase tracking-[0.22em] sm:text-[0.65rem]',
+          'relative flex items-center justify-center gap-1 font-heading text-[0.5rem] uppercase tracking-[0.18em] sm:text-[0.65rem] sm:tracking-[0.22em]',
           isLive ? 'text-gold-300' : 'text-parchment-200/65',
         ].join(' ')}
       >
@@ -203,13 +204,13 @@ function PlayerBetCard({ status, bid, compact = false }: PlayerBetCardProps) {
       </p>
 
       <div
-        className="relative mt-1 flex items-center justify-center gap-1.5 sm:gap-2"
+        className="relative mt-0.5 flex items-center justify-center gap-1 sm:mt-1 sm:gap-2"
         aria-label={formatBid(bid)}
       >
         <span
           className={[
             'font-display tabular-nums leading-none',
-            compact ? 'text-3xl sm:text-4xl' : 'text-4xl sm:text-5xl',
+            compact ? 'text-xl sm:text-3xl md:text-4xl' : 'text-3xl sm:text-5xl',
             isLive ? 'text-gold-300' : 'text-parchment-50',
           ].join(' ')}
         >
@@ -217,7 +218,7 @@ function PlayerBetCard({ status, bid, compact = false }: PlayerBetCardProps) {
         </span>
         <span
           aria-hidden
-          className="font-heading text-sm text-parchment-200/55 sm:text-base"
+          className="font-heading text-xs text-parchment-200/55 sm:text-base"
         >
           ×
         </span>
@@ -229,7 +230,12 @@ function PlayerBetCard({ status, bid, compact = false }: PlayerBetCardProps) {
               : 'bg-parchment-100/95',
           ].join(' ')}
         >
-          <DieIcon value={bid.face} size={dieSize} />
+          <span className="hidden sm:inline-flex">
+            <DieIcon value={bid.face} size={dieSize} />
+          </span>
+          <span className="inline-flex sm:hidden">
+            <DieIcon value={bid.face} size={compactDieSize} />
+          </span>
         </span>
       </div>
       <span className="sr-only">{formatBid(bid)}</span>
@@ -389,7 +395,9 @@ function PlayerSlot({
 }: PlayerSlotProps) {
   const isOut = player.isOut;
   const dice = player.dice;
-  const showDiceCount = isReveal || player.isUser;
+  // Dice counts are public information, and the per-seat badge is the only
+  // place mobile users see them now that the Scoreboard is desktop-only.
+  const showDiceCount = true;
   const rowReverse = ROW_REVERSE_FOR_SLOT[player.slot];
   // Force-remount the bet card on changes so the entrance animation re-fires
   // each time a bid moves around the table.
@@ -416,7 +424,7 @@ function PlayerSlot({
     >
       <div
         className={[
-          'relative flex gap-2 rounded-2xl p-2.5 transition-all duration-300 sm:gap-2.5 sm:p-3.5',
+          'relative flex gap-1 rounded-2xl p-1.5 transition-all duration-300 sm:gap-2.5 sm:p-3.5',
           SLOT_COL_DIR[player.slot],
           SLOT_ALIGN[player.slot],
           isOut
@@ -433,8 +441,8 @@ function PlayerSlot({
         <span
           aria-label={`Seat ${seatNumber} of 4 in clockwise turn order`}
           className={[
-            'absolute -top-2 z-10 inline-flex h-6 w-6 items-center justify-center rounded-full border-2 font-heading text-[0.7rem] tabular-nums shadow-md',
-            player.slot === 'e' ? '-right-2' : '-left-2',
+            'absolute -top-1.5 z-10 inline-flex h-5 w-5 items-center justify-center rounded-full border-2 font-heading text-[0.6rem] tabular-nums shadow-md sm:-top-2 sm:h-6 sm:w-6 sm:text-[0.7rem]',
+            player.slot === 'e' ? '-right-1.5 sm:-right-2' : '-left-1.5 sm:-left-2',
             isOut
               ? 'border-burgundy-500/50 bg-burgundy-700/60 text-burgundy-200/70'
               : active
@@ -448,8 +456,8 @@ function PlayerSlot({
           <span
             aria-label="Opens this round"
             className={[
-              'absolute -top-2 z-10 rounded-full border border-gold-400/70 bg-ocean-deep/95 px-2 py-0.5 font-heading text-[0.55rem] uppercase tracking-[0.18em] text-gold-300 shadow-md',
-              player.slot === 'e' ? '-left-2' : '-right-2',
+              'absolute -top-1.5 z-10 rounded-full border border-gold-400/70 bg-ocean-deep/95 px-1.5 py-0.5 font-heading text-[0.5rem] uppercase tracking-[0.16em] text-gold-300 shadow-md sm:-top-2 sm:px-2 sm:text-[0.55rem] sm:tracking-[0.18em]',
+              player.slot === 'e' ? '-left-1.5 sm:-left-2' : '-right-1.5 sm:-right-2',
             ].join(' ')}
           >
             Opens
@@ -458,12 +466,12 @@ function PlayerSlot({
 
         {/* Avatar + name + status */}
         <div
-          className={['flex items-center gap-2', rowReverse].join(' ')}
+          className={['flex w-full items-center gap-1.5 sm:gap-2', rowReverse].join(' ')}
         >
           <span
             aria-hidden
             className={[
-              'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border bg-ocean-deep',
+              'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border bg-ocean-deep sm:h-8 sm:w-8',
               isOut
                 ? 'border-burgundy-500/40 text-burgundy-300/70'
                 : active
@@ -474,24 +482,30 @@ function PlayerSlot({
             ].join(' ')}
           >
             {player.isUser ? (
-              <ShipWheelIcon className="h-4 w-4" />
+              <ShipWheelIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             ) : (
-              <SkullIcon className="h-4 w-4" />
+              <SkullIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             )}
           </span>
-          <span className="truncate font-heading text-[0.78rem] uppercase tracking-[0.16em] text-parchment-100">
+          <span className="min-w-0 truncate font-heading text-[0.6rem] uppercase tracking-[0.14em] text-parchment-100 sm:text-[0.78rem] sm:tracking-[0.16em]">
             {player.name}
           </span>
           {showDiceCount ? (
             <span
               className={[
-                'ml-auto shrink-0 rounded-full px-2 py-0.5 font-heading text-[0.6rem] uppercase tracking-[0.18em]',
+                'ml-auto shrink-0 rounded-full px-1.5 py-0.5 font-heading text-[0.5rem] uppercase tracking-[0.16em] sm:px-2 sm:text-[0.6rem] sm:tracking-[0.18em]',
                 isOut
                   ? 'bg-burgundy-500/25 text-burgundy-200'
                   : 'bg-gold-500/20 text-gold-300',
               ].join(' ')}
             >
-              {isOut ? 'Out' : `${player.diceCount} dice`}
+              {isOut ? 'Out' : (
+                <>
+                  {player.diceCount}
+                  <span className="hidden sm:inline"> dice</span>
+                  <span className="sm:hidden">d</span>
+                </>
+              )}
             </span>
           ) : null}
         </div>
@@ -499,28 +513,29 @@ function PlayerSlot({
         {/* Cup + dice with the bet card alongside */}
         <div
           className={[
-            'relative flex w-full items-center gap-2 sm:gap-3',
+            'relative flex w-full items-center gap-1.5 sm:gap-3',
             rowReverse,
           ].join(' ')}
         >
           {isOut ? (
-            <div className="flex w-full items-center justify-center py-3">
-              <span className="rounded-full border border-burgundy-500/50 bg-burgundy-700/30 px-3 py-1 font-heading text-[0.7rem] uppercase tracking-[0.2em] text-burgundy-200">
+            <div className="flex w-full items-center justify-center py-2 sm:py-3">
+              <span className="rounded-full border border-burgundy-500/50 bg-burgundy-700/30 px-2.5 py-0.5 font-heading text-[0.6rem] uppercase tracking-[0.18em] text-burgundy-200 sm:px-3 sm:py-1 sm:text-[0.7rem] sm:tracking-[0.2em]">
                 Eliminated
               </span>
             </div>
           ) : (
             <>
-              <div className="relative flex h-20 w-[68px] shrink-0 items-end justify-center sm:h-24">
-                <CupVisual
-                  lifted={cupLifted}
-                  size={68}
-                  glow={cupLifted && active}
-                  className="relative z-10"
-                />
+              <div className="relative flex h-14 w-[48px] shrink-0 items-end justify-center sm:h-24 sm:w-[68px]">
+                <div className="relative z-10 origin-bottom scale-[0.7] sm:scale-100">
+                  <CupVisual
+                    lifted={cupLifted}
+                    size={68}
+                    glow={cupLifted && active}
+                  />
+                </div>
                 <div
                   className={[
-                    'pointer-events-none absolute bottom-1 left-1/2 flex -translate-x-1/2 flex-col items-center gap-0.5 transition-opacity duration-500',
+                    'pointer-events-none absolute bottom-0.5 left-1/2 flex origin-bottom -translate-x-1/2 scale-75 flex-col items-center gap-0.5 transition-opacity duration-500 sm:bottom-1 sm:scale-100',
                     cupLifted ? 'opacity-100' : 'opacity-0',
                   ].join(' ')}
                   aria-hidden
@@ -565,7 +580,7 @@ function PlayerSlot({
                 key={betKey}
                 className="flex min-w-0 flex-1 justify-center"
               >
-                <div className="animate-rise max-w-full">
+                <div className="max-w-full animate-rise">
                   <PlayerBetCard status={bet.status} bid={bet.bid} compact />
                 </div>
               </div>
@@ -1628,7 +1643,7 @@ interface FaceSelectorProps {
 function FaceSelector({ value, onChange, minFace }: FaceSelectorProps) {
   return (
     <div
-      className="flex items-center justify-center gap-1.5 sm:gap-2"
+      className="flex items-center justify-center gap-0.5 sm:gap-2"
       role="radiogroup"
       aria-label="Face value"
     >
@@ -1645,7 +1660,7 @@ function FaceSelector({ value, onChange, minFace }: FaceSelectorProps) {
             disabled={disabled}
             onClick={() => onChange(f)}
             className={[
-              'relative inline-flex items-center justify-center rounded-lg p-1.5 transition',
+              'relative inline-flex items-center justify-center rounded-lg p-1 transition sm:p-1.5',
               selected
                 ? 'bg-gold-500/25 ring-2 ring-gold-400 shadow-[0_0_14px_rgba(212,175,55,0.45)]'
                 : 'bg-ocean-deep/60 ring-1 ring-parchment-300/20',
@@ -1654,7 +1669,12 @@ function FaceSelector({ value, onChange, minFace }: FaceSelectorProps) {
                 : 'hover:ring-gold-400/70 hover:bg-gold-500/10',
             ].join(' ')}
           >
-            <DieIcon value={f} size={28} />
+            <span className="hidden sm:inline-flex">
+              <DieIcon value={f} size={28} />
+            </span>
+            <span className="inline-flex sm:hidden">
+              <DieIcon value={f} size={20} />
+            </span>
           </button>
         );
       })}
@@ -1708,17 +1728,17 @@ function RaiseControls({
       : undefined;
 
   return (
-    <div className="rounded-2xl border border-gold-500/30 bg-ocean-deep/70 p-4 sm:p-6">
-      <header className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+    <div className="rounded-2xl border border-gold-500/30 bg-ocean-deep/70 p-3 sm:p-6">
+      <header className="mb-2 flex flex-wrap items-baseline justify-between gap-2 sm:mb-3">
         <div>
-          <p className="font-heading text-[0.7rem] uppercase tracking-[0.22em] text-gold-400">
+          <p className="font-heading text-[0.6rem] uppercase tracking-[0.18em] text-gold-400 sm:text-[0.7rem] sm:tracking-[0.22em]">
             Your move
           </p>
-          <h3 className="mt-1 font-display text-xl text-parchment-50 sm:text-2xl">
+          <h3 className="mt-0.5 font-display text-base text-parchment-50 sm:mt-1 sm:text-2xl">
             {isOpening ? 'Make your opening bid' : 'Pick your raise'}
           </h3>
         </div>
-        <p className="text-xs text-parchment-200/80">
+        <p className="text-[0.65rem] text-parchment-200/80 sm:text-xs">
           {isOpening ? (
             <>
               <span className="font-heading text-parchment-50">
@@ -1728,7 +1748,7 @@ function RaiseControls({
             </>
           ) : (
             <>
-              Current bid:{' '}
+              Current:{' '}
               <span className="font-heading text-parchment-50">
                 {formatBid(currentBid!)}
               </span>
@@ -1737,76 +1757,84 @@ function RaiseControls({
         </p>
       </header>
 
-      <div className="grid gap-4 sm:grid-cols-2 sm:gap-6">
-        <div className="rounded-xl border border-parchment-300/20 bg-ocean-700/55 p-4">
-          <p className="font-heading text-[0.7rem] uppercase tracking-[0.18em] text-parchment-200/80">
+      <div className="grid grid-cols-2 gap-2 sm:gap-6">
+        <div className="rounded-xl border border-parchment-300/20 bg-ocean-700/55 p-2 sm:p-4">
+          <p className="font-heading text-[0.55rem] uppercase tracking-[0.16em] text-parchment-200/80 sm:text-[0.7rem] sm:tracking-[0.18em]">
             Quantity
           </p>
-          <div className="mt-2 flex items-center justify-between">
+          <div className="mt-1 flex items-center justify-between sm:mt-2">
             <button
               type="button"
               onClick={() => setQuantity(draft.quantity - 1)}
               disabled={draft.quantity <= minQuantity}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-gold-500/40 text-gold-300 text-2xl transition hover:bg-gold-500/15 disabled:opacity-30"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-gold-500/40 text-base text-gold-300 transition hover:bg-gold-500/15 disabled:opacity-30 sm:h-10 sm:w-10 sm:text-2xl"
               aria-label="Decrease quantity"
             >
               −
             </button>
-            <span className="font-display text-4xl text-parchment-50">
+            <span className="font-display text-2xl text-parchment-50 sm:text-4xl">
               {draft.quantity}
             </span>
             <button
               type="button"
               onClick={() => setQuantity(draft.quantity + 1)}
               disabled={draft.quantity >= totalDiceInPlay}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-gold-500/40 text-gold-300 text-2xl transition hover:bg-gold-500/15 disabled:opacity-30"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-gold-500/40 text-base text-gold-300 transition hover:bg-gold-500/15 disabled:opacity-30 sm:h-10 sm:w-10 sm:text-2xl"
               aria-label="Increase quantity"
             >
               +
             </button>
           </div>
-          <p className="mt-2 text-center text-[0.7rem] uppercase tracking-[0.18em] text-parchment-200/60">
+          <p className="mt-1 text-center text-[0.55rem] uppercase tracking-[0.16em] text-parchment-200/60 sm:mt-2 sm:text-[0.7rem] sm:tracking-[0.18em]">
             Min {minQuantity} · Max {totalDiceInPlay}
           </p>
         </div>
 
-        <div className="rounded-xl border border-parchment-300/20 bg-ocean-700/55 p-4">
-          <p className="font-heading text-[0.7rem] uppercase tracking-[0.18em] text-parchment-200/80">
+        <div className="rounded-xl border border-parchment-300/20 bg-ocean-700/55 p-2 sm:p-4">
+          <p className="font-heading text-[0.55rem] uppercase tracking-[0.16em] text-parchment-200/80 sm:text-[0.7rem] sm:tracking-[0.18em]">
             Face value
           </p>
-          <div className="mt-2">
+          <div className="mt-1 sm:mt-2">
             <FaceSelector
               value={draft.face}
               onChange={setFace}
               minFace={minFaceForCurrentQuantity}
             />
           </div>
-          <p className="mt-2 text-center text-[0.7rem] uppercase tracking-[0.18em] text-parchment-200/60">
+          <p className="mt-1 text-center text-[0.55rem] uppercase tracking-[0.16em] text-parchment-200/60 sm:mt-2 sm:text-[0.7rem] sm:tracking-[0.18em]">
             {minFaceForCurrentQuantity !== undefined
-              ? `Must be > ${minFaceForCurrentQuantity} at this quantity`
-              : '1s are wild — no bids on 1s'}
+              ? `Must be > ${minFaceForCurrentQuantity}`
+              : '1s are wild'}
           </p>
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-parchment-300/20 bg-ocean-deep/50 px-4 py-3">
-        <div className="flex items-center gap-2">
-          <span className="font-heading text-[0.7rem] uppercase tracking-[0.18em] text-parchment-200/70">
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-parchment-300/20 bg-ocean-deep/50 px-2.5 py-1.5 sm:mt-4 sm:gap-3 sm:px-4 sm:py-3">
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <span className="hidden font-heading text-[0.7rem] uppercase tracking-[0.18em] text-parchment-200/70 sm:inline">
             Your bid
           </span>
           <BidPill
             quantity={draft.quantity}
             face={draft.face}
+            size="sm"
+            variant={validation.valid ? 'valid' : 'invalid'}
+            className="sm:hidden"
+          />
+          <BidPill
+            quantity={draft.quantity}
+            face={draft.face}
             size="md"
             variant={validation.valid ? 'valid' : 'invalid'}
+            className="hidden sm:inline-flex"
           />
-          <span className="font-heading text-sm text-parchment-100">
+          <span className="hidden font-heading text-sm text-parchment-100 sm:inline">
             {formatBid(draft)}
           </span>
         </div>
         <p
           className={[
-            'text-xs',
+            'text-[0.65rem] sm:text-xs',
             validation.valid ? 'text-emerald-300' : 'text-burgundy-300',
           ].join(' ')}
           aria-live="polite"
@@ -1815,11 +1843,11 @@ function RaiseControls({
         </p>
       </div>
 
-      <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-3">
+      <div className="mt-3 flex flex-col-reverse gap-2 sm:mt-5 sm:flex-row sm:justify-end sm:gap-3">
         <button
           type="button"
           onClick={onCancel}
-          className="inline-flex items-center justify-center rounded-full border border-parchment-300/40 px-5 py-2 font-heading text-sm uppercase tracking-[0.18em] text-parchment-100 transition hover:bg-parchment-300/10"
+          className="inline-flex items-center justify-center rounded-full border border-parchment-300/40 px-3 py-1.5 font-heading text-xs uppercase tracking-[0.14em] text-parchment-100 transition hover:bg-parchment-300/10 sm:px-5 sm:py-2 sm:text-sm sm:tracking-[0.18em]"
         >
           Back
         </button>
@@ -1827,7 +1855,7 @@ function RaiseControls({
           type="button"
           onClick={onConfirm}
           disabled={!validation.valid}
-          className="btn-primary disabled:opacity-40 disabled:cursor-not-allowed"
+          className="btn-primary !px-4 !py-2 !text-xs disabled:cursor-not-allowed disabled:opacity-40 sm:!px-6 sm:!py-3.5 sm:!text-sm"
         >
           {isOpening ? 'Place opening bid' : 'Confirm raise'}
         </button>
@@ -2402,13 +2430,13 @@ function ActionPanel(props: ActionPanelProps) {
           </>
         );
         buttons = (
-          <div className="flex flex-wrap gap-2 sm:gap-3">
+          <div className="flex flex-wrap gap-1.5 sm:gap-3">
             <button
               type="button"
               onClick={onCallLiar}
-              className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-burgundy-400 bg-burgundy-700/80 px-5 py-2.5 font-heading text-sm uppercase tracking-[0.18em] text-parchment-50 shadow-lg transition hover:bg-burgundy-600"
+              className="inline-flex items-center justify-center gap-1.5 rounded-full border-2 border-burgundy-400 bg-burgundy-700/80 px-3 py-1.5 font-heading text-xs uppercase tracking-[0.14em] text-parchment-50 shadow-lg transition hover:bg-burgundy-600 sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm sm:tracking-[0.18em]"
             >
-              <CrossedSwordsIcon className="h-4 w-4" />
+              <CrossedSwordsIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               Call Liar
             </button>
 
@@ -2418,9 +2446,9 @@ function ActionPanel(props: ActionPanelProps) {
               <button
                 type="button"
                 onClick={onCallExact}
-                className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-emerald-500 bg-emerald-700/80 px-5 py-2.5 font-heading text-sm uppercase tracking-[0.18em] text-parchment-50 shadow-lg transition hover:bg-emerald-600"
+                className="inline-flex items-center justify-center gap-1.5 rounded-full border-2 border-emerald-500 bg-emerald-700/80 px-3 py-1.5 font-heading text-xs uppercase tracking-[0.14em] text-parchment-50 shadow-lg transition hover:bg-emerald-600 sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm sm:tracking-[0.18em]"
               >
-                <EyeIcon className="h-4 w-4" />
+                <EyeIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 Call Exact
               </button>
             ) : null}
@@ -2437,9 +2465,9 @@ function ActionPanel(props: ActionPanelProps) {
                     ? 'Declare a Check (special-hand pass — bluff it if you dare).'
                     : (checkBlockedReason ?? 'Check is not available right now.')
                 }
-                className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-lantern bg-lantern/20 px-5 py-2.5 font-heading text-sm uppercase tracking-[0.18em] text-parchment-50 shadow-lg transition hover:bg-lantern/35 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-lantern/20"
+                className="inline-flex items-center justify-center gap-1.5 rounded-full border-2 border-lantern bg-lantern/20 px-3 py-1.5 font-heading text-xs uppercase tracking-[0.14em] text-parchment-50 shadow-lg transition hover:bg-lantern/35 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-lantern/20 sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm sm:tracking-[0.18em]"
               >
-                <CupIcon className="h-4 w-4" />
+                <CupIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 Check
               </button>
             ) : null}
@@ -2448,7 +2476,7 @@ function ActionPanel(props: ActionPanelProps) {
               <button
                 type="button"
                 onClick={onStartRaise}
-                className="btn-primary"
+                className="btn-primary !px-4 !py-2 !text-xs sm:!px-6 sm:!py-3.5 sm:!text-sm"
               >
                 Raise the Bid
               </button>
@@ -2509,17 +2537,17 @@ function ActionPanel(props: ActionPanelProps) {
   }
 
   return (
-    <div className="rounded-2xl border border-gold-500/25 bg-ocean-deep/70 p-4 sm:p-6">
-      <p className="font-heading text-[0.7rem] uppercase tracking-[0.22em] text-gold-400">
+    <div className="rounded-2xl border border-gold-500/25 bg-ocean-deep/70 p-3 sm:p-6">
+      <p className="font-heading text-[0.6rem] uppercase tracking-[0.18em] text-gold-400 sm:text-[0.7rem] sm:tracking-[0.22em]">
         {eyebrow}
       </p>
-      <h3 className="mt-1 font-display text-2xl text-parchment-50 sm:text-3xl">
+      <h3 className="mt-0.5 font-display text-base text-parchment-50 sm:mt-1 sm:text-3xl">
         {title}
       </h3>
       {body ? (
-        <p className="mt-2 text-sm text-parchment-200/85 sm:text-base">{body}</p>
+        <p className="mt-1.5 text-xs text-parchment-200/85 sm:mt-2 sm:text-base">{body}</p>
       ) : null}
-      {buttons ? <div className="mt-5">{buttons}</div> : null}
+      {buttons ? <div className="mt-3 sm:mt-5">{buttons}</div> : null}
     </div>
   );
 }
@@ -2800,33 +2828,41 @@ export function InteractiveRoundDemo() {
   return (
     <section
       id="round-demo"
-      className="relative py-20 sm:py-24"
+      className="relative py-6 sm:py-24"
       aria-labelledby="round-demo-title"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <SectionTitle
-          eyebrow="Hands-on Demo"
-          title="Play a Demo Round"
-          icon={<ScrollIcon className="h-3.5 w-3.5" />}
-          description="Roll your dice, watch the other pirates bid, then decide whether to raise or call liar — over multiple rounds, until only one pirate has dice left."
-        />
-        <h2 id="round-demo-title" className="sr-only">
+      <div className="mx-auto max-w-6xl px-3 sm:px-6 lg:px-8">
+        <div className="hidden sm:block">
+          <SectionTitle
+            eyebrow="Hands-on Demo"
+            title="Play a Demo Round"
+            icon={<ScrollIcon className="h-3.5 w-3.5" />}
+            description="Roll your dice, watch the other pirates bid, then decide whether to raise or call liar — over multiple rounds, until only one pirate has dice left."
+          />
+        </div>
+        <h2
+          id="round-demo-title"
+          className="text-center font-display text-2xl text-parchment-50 sm:sr-only"
+        >
           Play a Demo Round
         </h2>
 
-        <div className="mt-12 rounded-3xl border border-gold-500/25 bg-ocean-700/55 p-4 sm:p-8 backdrop-blur-sm">
-          {/* Scoreboard */}
-          <Scoreboard
-            players={players}
-            currentPlayerId={activePlayerId}
-            lastBidByPlayer={state.lastBidByPlayer}
-            totalDiceInPlay={totalDice}
-            roundNumber={state.roundNumber}
-          />
+        <div className="mt-3 rounded-3xl border border-gold-500/25 bg-ocean-700/55 p-2 backdrop-blur-sm sm:mt-12 sm:p-8">
+          {/* Scoreboard — hidden on mobile; per-player dice counts surface on
+              the table itself instead so the gameplay view stays compact. */}
+          <div className="hidden sm:block">
+            <Scoreboard
+              players={players}
+              currentPlayerId={activePlayerId}
+              lastBidByPlayer={state.lastBidByPlayer}
+              totalDiceInPlay={totalDice}
+              roundNumber={state.roundNumber}
+            />
+          </div>
 
           {/* Stage */}
-          <div className="relative mx-auto mt-6 w-full max-w-3xl sm:mt-8">
-            <div className="relative aspect-[4/3] w-full">
+          <div className="relative mx-auto mt-3 w-full max-w-3xl sm:mt-8">
+            <div className="relative aspect-[5/4] w-full sm:aspect-[4/3]">
               <div
                 aria-hidden
                 className="absolute inset-x-[6%] inset-y-[14%] rounded-[42%] border border-wood-700"
@@ -2849,7 +2885,7 @@ export function InteractiveRoundDemo() {
                 aria-hidden
                 className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-gold-500/20"
               >
-                <CompassIcon className="h-32 w-32 sm:h-40 sm:w-40 animate-spin-slow" />
+                <CompassIcon className="h-16 w-16 animate-spin-slow sm:h-40 sm:w-40" />
               </div>
 
               {/* Clockwise turn-direction hint: rendered on the wooden
@@ -2858,11 +2894,11 @@ export function InteractiveRoundDemo() {
                 aria-hidden
                 className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-[1]"
               >
-                <div className="flex flex-col items-center gap-1 rounded-full border border-gold-500/40 bg-ocean-deep/80 px-3 py-1.5 shadow-[0_4px_18px_rgba(0,0,0,0.45)] backdrop-blur-sm">
-                  <span className="font-heading text-[0.55rem] uppercase tracking-[0.22em] text-gold-300">
+                <div className="flex flex-col items-center gap-0.5 rounded-full border border-gold-500/40 bg-ocean-deep/80 px-2 py-1 shadow-[0_4px_18px_rgba(0,0,0,0.45)] backdrop-blur-sm sm:gap-1 sm:px-3 sm:py-1.5">
+                  <span className="font-heading text-[0.5rem] uppercase tracking-[0.22em] text-gold-300 sm:text-[0.55rem]">
                     Turn order
                   </span>
-                  <span className="flex items-center gap-1 font-heading text-[0.65rem] uppercase tracking-[0.18em] text-parchment-100">
+                  <span className="flex items-center gap-1 font-heading text-[0.55rem] uppercase tracking-[0.18em] text-parchment-100 sm:text-[0.65rem]">
                     <span aria-hidden className="text-gold-300">
                       ↻
                     </span>
@@ -2891,7 +2927,7 @@ export function InteractiveRoundDemo() {
           {/* Live state: reveal panel + winner screen + action panel.
              Sits directly below the table so the next prompt is the first
              thing the user sees after a click. */}
-          <div className="mt-6 space-y-4 sm:mt-8">
+          <div className="mt-3 space-y-3 sm:mt-8 sm:space-y-4">
             {(state.phase === 'reveal' || state.phase === 'game_over') &&
             revealResult ? (
               <RevealCountPanel
@@ -2928,19 +2964,20 @@ export function InteractiveRoundDemo() {
           </div>
 
           {/* Bid raise teaching strip — reference material, sits below the
-             active prompt so it doesn't compete for attention. */}
+             active prompt so it doesn't compete for attention. Hidden on
+             mobile so the gameplay view stays focused. */}
           {showRaiseGuide ? (
-            <div className="mt-6 sm:mt-8">
+            <div className="mt-6 hidden sm:mt-8 sm:block">
               <BidRaiseGuide />
             </div>
           ) : null}
 
-          {/* Game log — always visible so users can review history */}
-          <div className="mt-6 sm:mt-8">
+          {/* Game log — desktop-only review surface. */}
+          <div className="mt-6 hidden sm:mt-8 sm:block">
             <GameLog log={state.log} />
           </div>
 
-          <p className="mt-4 text-center text-xs text-parchment-200/60">
+          <p className="mt-4 hidden text-center text-xs text-parchment-200/60 sm:block">
             Demo only — fully randomized dice, simple AI heuristics, no real
             stakes.{' '}
             <span className="text-parchment-200/40">

@@ -30,12 +30,12 @@ export function RulesPage() {
 
       <WaveDivider />
 
-      <section className="relative pb-24" aria-label="Rule book">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid items-start gap-8 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[18rem_minmax(0,1fr)]">
+      <section className="relative pb-12 sm:pb-24" aria-label="Rule book">
+        <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
+          <div className="grid items-start gap-5 sm:gap-8 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[18rem_minmax(0,1fr)]">
             <RulesNav />
 
-            <div className="flex flex-col gap-6 sm:gap-8">
+            <div className="flex flex-col gap-4 sm:gap-8">
               <GoalSection />
               <SetupSection />
               <BettingSection />

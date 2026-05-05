@@ -12,7 +12,7 @@ export function RulesTeaserSection() {
   return (
     <section
       id="rules-teaser"
-      className="relative py-20 sm:py-24"
+      className="relative py-12 sm:py-24"
       aria-labelledby="rules-teaser-title"
     >
       <div className="mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8">
@@ -26,7 +26,7 @@ export function RulesTeaserSection() {
           A bluffing game with a few twists
         </h2>
 
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3 sm:mt-10">
           <Link to="/rules" className="btn-primary text-sm sm:text-base">
             <ScrollIcon className="h-4 w-4" />
             Read the rule book

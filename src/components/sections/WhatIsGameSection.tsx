@@ -29,7 +29,7 @@ export function WhatIsGameSection() {
   return (
     <section
       id="what-is-game"
-      className="relative py-20 sm:py-24"
+      className="relative py-12 sm:py-24"
       aria-labelledby="what-is-game-title"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -43,24 +43,24 @@ export function WhatIsGameSection() {
           What is Pirate’s Dice?
         </h2>
 
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 grid gap-4 sm:mt-12 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {PILLARS.map((p) => (
             <article
               key={p.title}
-              className="card-hover relative overflow-hidden rounded-2xl border border-gold-500/20 bg-ocean-700/55 p-7 backdrop-blur-sm"
+              className="card-hover relative overflow-hidden rounded-2xl border border-gold-500/20 bg-ocean-700/55 p-5 backdrop-blur-sm sm:p-7"
             >
-              <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-linear-to-br from-gold-300/25 to-gold-700/10 text-gold-400 ring-1 ring-gold-400/40">
+              <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-linear-to-br from-gold-300/25 to-gold-700/10 text-gold-400 ring-1 ring-gold-400/40 sm:mb-4 sm:h-12 sm:w-12">
                 {p.icon}
               </div>
-              <h3 className="font-heading text-xl text-parchment-50">
+              <h3 className="font-heading text-lg text-parchment-50 sm:text-xl">
                 {p.title}
               </h3>
-              <p className="mt-2 text-parchment-200/85">{p.body}</p>
+              <p className="mt-2 text-sm text-parchment-200/85 sm:text-base">{p.body}</p>
             </article>
           ))}
         </div>
 
-        <div className="mt-12 flex items-center justify-center gap-4 text-sm text-parchment-200/85">
+        <div className="mt-8 flex items-center justify-center gap-3 text-xs text-parchment-200/85 sm:mt-12 sm:gap-4 sm:text-sm">
           <span className="inline-flex items-center gap-2">
             <CupIcon className="h-4 w-4 text-gold-400" />
             Roll secretly
@@ -73,7 +73,7 @@ export function WhatIsGameSection() {
           </span>
         </div>
 
-        <p className="mx-auto mt-8 max-w-3xl text-center font-parchment text-lg italic text-parchment-200/80">
+        <p className="mx-auto mt-6 max-w-3xl text-center font-parchment text-base italic text-parchment-200/80 sm:mt-8 sm:text-lg">
           “The cleverest pirate isn&rsquo;t the one with the best roll &mdash; it&rsquo;s
           the one who can sell the worst.”
         </p>

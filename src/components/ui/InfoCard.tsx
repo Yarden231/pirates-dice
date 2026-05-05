@@ -30,7 +30,7 @@ export function InfoCard({
     <article
       className={[
         'card-hover relative overflow-hidden rounded-2xl',
-        'border border-gold-500/25 bg-ocean-700/60 p-6 backdrop-blur-sm',
+        'border border-gold-500/25 bg-ocean-700/60 p-4 backdrop-blur-sm sm:p-6',
         'shadow-[0_24px_60px_-30px_rgba(0,0,0,0.75)]',
       ].join(' ')}
     >
@@ -43,19 +43,19 @@ export function InfoCard({
       {icon ? (
         <div
           className={[
-            'mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl',
+            'mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl sm:mb-4 sm:h-12 sm:w-12',
             'bg-linear-to-br ring-1',
             accentMap[accent],
           ].join(' ')}
         >
-          <span className="h-6 w-6">{icon}</span>
+          <span className="h-5 w-5 sm:h-6 sm:w-6">{icon}</span>
         </div>
       ) : null}
 
-      <h3 className="font-heading text-xl text-parchment-50">
+      <h3 className="font-heading text-base text-parchment-50 sm:text-xl">
         {title}
       </h3>
-      <div className="mt-2 text-[0.95rem] leading-relaxed text-parchment-200/90">
+      <div className="mt-1.5 text-sm leading-relaxed text-parchment-200/90 sm:mt-2 sm:text-[0.95rem]">
         {children}
       </div>
     </article>
